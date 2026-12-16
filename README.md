@@ -6,7 +6,7 @@ PWA pessoal, mobile first (com layout próprio para computador), para acompanhar
 - **Semana:** os sete dias com o treino de cada um e, com rodízio, a semana do ciclo. Tocar num dia troca o treino (salvo no aparelho).
 - **Fichas:** consulta de todas as fichas e roteiros.
 - **Histórico:** resumo, gráficos (peso, treinos por semana, km por semana, doses por semana) e lista de registros.
-- **Registrar:** resumo do dia para copiar como texto, copiar como linha da planilha ou baixar em CSV.
+- **Registrar:** em três passos: o que você fez ("Fiz", duração e distância de cada treino, atividade fora do plano), como você está (peso, álcool, observações) e salvar no histórico (pedido pronto para o Claude, linha para a planilha, CSV ou resumo em texto).
 
 Sem backend: os dados vêm de arquivos e o progresso do dia fica no `localStorage`. Funciona offline e pode ser adicionado à tela de início.
 

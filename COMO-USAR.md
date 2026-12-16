@@ -119,7 +119,13 @@ No dia a dia:
 
 1. **Hoje:** abre direto no treino do dia. Marque cada exercício feito e anote a carga. **Como fazer** mostra dicas, ilustração e vídeo. **Trocar pela alternativa** troca o exercício quando o aparelho estiver ocupado. O cronômetro de descanso fica no rodapé.
 2. **Semana:** mostra a semana do rodízio. Tocou num dia, troca o treino dele (por exemplo, corrida virou futevôlei).
-3. **Registrar:** no fim do dia, preencha peso, duração, distância e observações e toque em **Copiar linha para a planilha**. Cole no fim do `historico.csv` (ou da aba Treinos, se você usa planilha), faça commit e push.
+3. **Registrar**, no fim do dia, em três passos:
+   1. **O que você fez:** marque **Fiz** em cada treino feito (vale mesmo sem ter marcado os exercícios). Em corrida, futevôlei e afins, informe a duração e a distância. Fez algo fora do plano (correu no lugar do futevôlei, por exemplo)? Toque em **Fiz outra atividade**.
+   2. **Como você está:** peso, doses de álcool e observações.
+   3. **Salvar no histórico:** o app não grava sozinho. Escolha um caminho:
+      - **Copiar para o Claude:** cole numa conversa com o Claude que tenha acesso ao seu repositório privado. O texto já pede para adicionar as linhas ao `data/historico.csv`, e ele faz o commit e o push;
+      - **Copiar linha para a planilha:** cole na primeira célula vazia da coluna Data da aba Treinos, salve a aba como `data/historico.csv` e faça commit e push;
+      - **Baixar CSV:** para juntar ao `historico.csv` no computador.
 4. **Histórico:** peso, treinos e km por semana, atualizados a cada push.
 
 O progresso do dia fica salvo no próprio celular. Depois de cada publicação, feche e abra o app para pegar a versão nova.
