@@ -3,6 +3,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { validarBrutos } from './src/dados/validar.ts';
 import { pluginDados } from './vite-plugin-dados.ts';
 
 process.env.TZ ??= 'America/Sao_Paulo';
@@ -11,7 +12,8 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
-    pluginDados(),
+    // no build, dado com erro faz o build falhar (e o Cloudflare mantém a versão anterior)
+    pluginDados({ validar: validarBrutos }),
     VitePWA({
       registerType: 'autoUpdate',
       // o Cloudflare Access exige o cookie também no pedido do manifesto

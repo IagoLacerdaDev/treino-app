@@ -129,8 +129,8 @@ A troca feita na tela Semana fica só no aparelho e vale mais que `excecoes`, qu
 1. No Excel, abra a aba "Fichas" e use **Arquivo > Salvar como > CSV**. Qualquer variante serve: separador `;` ou `,`, UTF-8 ou a codificação padrão do Windows.
 2. Salve como `data/fichas.csv` no repositório privado.
 3. Repita com a aba "Treinos", salvando como `data/historico.csv`.
-4. Rode `pnpm test` (ou `DATA_DIR=data pnpm dev` para ver no navegador) e faça o commit e o push.
-5. O Cloudflare Pages publica sozinho. No iPhone, feche e abra o app para pegar a versão nova.
+4. Rode `pnpm validar`. Ele confere os arquivos de `data/` e, se houver problema, lista arquivo, linha e campo de cada um. Corrija até passar, depois faça o commit e o push. (Para ver no navegador: `DATA_DIR=data pnpm dev`.)
+5. O Cloudflare Pages publica sozinho. O build dele valida os dados do mesmo jeito: se algo estiver errado, o deploy falha e o site continua na versão anterior, que funciona. No iPhone, feche e abra o app para pegar a versão nova.
 
 Para devolver o treino do dia à planilha, use **Registrar > Copiar linha para a planilha** e cole na primeira célula vazia da coluna Data da aba "Treinos".
 
