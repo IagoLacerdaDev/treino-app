@@ -2,7 +2,7 @@ import { chaveItem, type ProgressoDia } from '../armazenamento/progresso';
 import type { Dados } from '../dados/carregar';
 import { NOME_DESCANSO, type RegistroHistorico } from '../dados/schemas';
 import { formatarDataBR, formatarNumeroBR } from '../dados/texto';
-import { exerciciosItem, nomeAtividade, tituloItem, type ItemPlano } from './plano';
+import { exerciciosItem, idItem, nomeAtividade, tituloItem, type ItemPlano } from './plano';
 
 export const COLUNAS_TREINOS = [
   'Data',
@@ -33,25 +33,55 @@ function juntarObservacoes(...partes: Array<string | undefined>): string | undef
 const algoMarcado = (item: ItemPlano, p: ProgressoDia) =>
   exerciciosItem(item).some((ex) => p.itens[chaveItem(item, ex.nome)]?.feito);
 
+export type MedidasItem = { feito?: boolean; duracaoMin?: number; distanciaKm?: number };
+
 /**
- * Treinos do dia que não foram feitos: têm exercícios e nenhum está marcado. Um roteiro
- * (corrida, futevôlei...) com duração ou distância informada conta como feito.
- * Atividades sem exercícios (ex.: futebol) não têm como ser marcadas e contam como feitas.
+ * Medidas informadas para um treino do dia. As do formato antigo (do dia todo) valem
+ * para o primeiro treino que não é ficha.
  */
-export function itensNaoFeitos(itens: ItemPlano[], p: ProgressoDia): ItemPlano[] {
-  const comMedidas = p.duracaoMin !== undefined || p.distanciaKm !== undefined;
-  return itens.filter(
-    (item) =>
-      exerciciosItem(item).length > 0 &&
-      !algoMarcado(item, p) &&
-      !(item.tipo === 'roteiro' && comMedidas),
-  );
+export function medidasDoItem(itens: ItemPlano[], item: ItemPlano, p: ProgressoDia): MedidasItem {
+  const salvas = p.medidas?.[idItem(item)];
+  if (salvas) return salvas;
+  const alvo = itens.find((it) => it.tipo === 'roteiro' || it.tipo === 'atividade') ?? itens[0];
+  if (item !== alvo) return {};
+  const antigas: MedidasItem = {};
+  if (p.duracaoMin !== undefined) antigas.duracaoMin = p.duracaoMin;
+  if (p.distanciaKm !== undefined) antigas.distanciaKm = p.distanciaKm;
+  return antigas;
 }
 
 /**
- * Um registro por treino feito no dia, no formato da aba Treinos. Treino planejado e não
- * feito não vira registro (senão contaria como treino no histórico): fica anotado nas
- * observações e, se nada foi feito, o dia sai como descanso.
+ * Se o treino conta como feito: o "Fiz / Não fiz" informado vale primeiro; depois, ter
+ * duração ou distância; depois, algum exercício marcado. Atividade sem exercícios (ex.:
+ * futebol) e descanso contam como feitos até alguém dizer que não.
+ */
+export function itemFeito(itens: ItemPlano[], item: ItemPlano, p: ProgressoDia): boolean {
+  const m = medidasDoItem(itens, item, p);
+  if (m.feito !== undefined) return m.feito;
+  if (m.duracaoMin !== undefined || m.distanciaKm !== undefined) return true;
+  // formato antigo: medida do dia todo dava qualquer roteiro do dia como feito
+  const antigas = p.duracaoMin !== undefined || p.distanciaKm !== undefined;
+  if (!p.medidas?.[idItem(item)] && item.tipo === 'roteiro' && antigas) return true;
+  return exerciciosItem(item).length > 0 ? algoMarcado(item, p) : true;
+}
+
+/** Treinos do dia que não foram feitos (ficam fora do registro). */
+export function itensNaoFeitos(itens: ItemPlano[], p: ProgressoDia): ItemPlano[] {
+  return itens.filter((item) => !itemFeito(itens, item, p));
+}
+
+function comMedidas(registro: RegistroHistorico, m: MedidasItem): RegistroHistorico {
+  if (m.duracaoMin !== undefined) registro.duracaoMin = m.duracaoMin;
+  if (m.distanciaKm !== undefined) registro.distanciaKm = m.distanciaKm;
+  const ritmo = pace(m.duracaoMin, m.distanciaKm);
+  if (ritmo) registro.paceMinKm = ritmo;
+  return registro;
+}
+
+/**
+ * Um registro por treino feito no dia (e por atividade extra), no formato da aba Treinos.
+ * Treino planejado e não feito não vira registro (senão contaria como treino no
+ * histórico): fica anotado nas observações e, se nada foi feito, o dia sai como descanso.
  */
 export function montarRegistros(
   dados: Dados,
@@ -62,7 +92,12 @@ export function montarRegistros(
   const naoFeitos = itensNaoFeitos(todos, p);
   const planejados = naoFeitos.map(tituloItem).join(' + ');
   const itens = todos.filter((item) => !naoFeitos.includes(item));
-  if (itens.length === 0 && naoFeitos.length > 0) {
+  const extras = (p.extras ?? []).flatMap((e) => {
+    const atividade = dados.atividades.find((a) => a.id === e.atividade);
+    return atividade ? [{ ...e, nome: atividade.nome }] : [];
+  });
+  const obs = p.observacoes?.trim() || undefined;
+  if (itens.length === 0 && extras.length === 0 && naoFeitos.length > 0) {
     const registro: RegistroHistorico = {
       data: iso,
       atividade: NOME_DESCANSO,
@@ -70,16 +105,11 @@ export function montarRegistros(
     };
     if (p.alcoolDoses !== undefined) registro.alcoolDoses = p.alcoolDoses;
     if (p.pesoKg !== undefined) registro.pesoKg = p.pesoKg;
-    const obs = p.observacoes?.trim();
     if (obs) registro.observacoes = obs;
     return [registro];
   }
-  const alvoMedidas = Math.max(
-    0,
-    itens.findIndex((it) => it.tipo === 'roteiro' || it.tipo === 'atividade'),
-  );
-  return itens.map((item, i) => {
-    const primeiro = i === 0;
+
+  const regs: Array<{ registro: RegistroHistorico; obsPropria?: string }> = itens.map((item) => {
     const exercicios = exerciciosItem(item);
     const feitos: string[] = [];
     const naoMarcados: string[] = [];
@@ -94,28 +124,34 @@ export function montarRegistros(
         naoMarcados.push(nome);
       }
     }
-    let detalhes: string | undefined;
-    if (item.tipo === 'descanso') detalhes = 'Sem treino';
-    else if (exercicios.length > 0) {
-      detalhes = feitos.length > 0 ? `${tituloItem(item)}: ${feitos.join(', ')}` : tituloItem(item);
-    }
-    const observacoes = juntarObservacoes(
-      primeiro ? p.observacoes : undefined,
-      primeiro && naoFeitos.length > 0 ? `Não feito: ${planejados}` : undefined,
-      naoMarcados.length > 0 && feitos.length > 0
-        ? `Não marcados: ${naoMarcados.join(', ')}`
-        : undefined,
-    );
-    const duracaoMin = i === alvoMedidas ? p.duracaoMin : undefined;
-    const distanciaKm = i === alvoMedidas ? p.distanciaKm : undefined;
     const registro: RegistroHistorico = { data: iso, atividade: nomeAtividade(dados, item) };
-    if (detalhes) registro.detalhes = detalhes;
-    if (duracaoMin !== undefined) registro.duracaoMin = duracaoMin;
-    if (distanciaKm !== undefined) registro.distanciaKm = distanciaKm;
-    const ritmo = pace(duracaoMin, distanciaKm);
-    if (ritmo) registro.paceMinKm = ritmo;
+    if (item.tipo === 'descanso') registro.detalhes = 'Sem treino';
+    else if (exercicios.length > 0) {
+      registro.detalhes =
+        feitos.length > 0 ? `${tituloItem(item)}: ${feitos.join(', ')}` : tituloItem(item);
+    }
+    comMedidas(registro, medidasDoItem(todos, item, p));
+    return {
+      registro,
+      obsPropria:
+        naoMarcados.length > 0 && feitos.length > 0
+          ? `Não marcados: ${naoMarcados.join(', ')}`
+          : undefined,
+    };
+  });
+  for (const e of extras) {
+    regs.push({ registro: comMedidas({ data: iso, atividade: e.nome }, e) });
+  }
+
+  return regs.map(({ registro, obsPropria }, i) => {
+    const primeiro = i === 0;
     if (primeiro && p.alcoolDoses !== undefined) registro.alcoolDoses = p.alcoolDoses;
     if (primeiro && p.pesoKg !== undefined) registro.pesoKg = p.pesoKg;
+    const observacoes = juntarObservacoes(
+      primeiro ? obs : undefined,
+      primeiro && naoFeitos.length > 0 ? `Não feito: ${planejados}` : undefined,
+      obsPropria,
+    );
     if (observacoes) registro.observacoes = observacoes;
     return registro;
   });
@@ -177,4 +213,17 @@ export function paraTexto(regs: RegistroHistorico[]): string {
   if (primeiro.alcoolDoses !== undefined)
     linhas.push(`Álcool: ${num(primeiro.alcoolDoses)} dose(s)`);
   return linhas.join('\n');
+}
+
+/** Pedido pronto para colar numa conversa com um assistente (ex.: Claude), que edita o arquivo. */
+export function paraAssistente(regs: RegistroHistorico[]): string {
+  const linhas = regs.map((r) => celulas(r).map(aspas).join(';')).join('\n');
+  return [
+    'Adicione estas linhas ao final do meu histórico de treinos (arquivo data/historico.csv, colunas separadas por ";"):',
+    '',
+    linhas,
+    '',
+    'Resumo do dia:',
+    paraTexto(regs),
+  ].join('\n');
 }

@@ -9,7 +9,7 @@ test('gera o resumo, copia o texto e baixa o CSV', async ({ page }) => {
   await page.getByLabel('Álcool (doses)').fill('0');
   await expect(page.getByTestId('resumo-texto')).toContainText('Peso: 88,4 kg');
 
-  await page.getByRole('button', { name: 'Copiar texto' }).click();
+  await page.getByRole('button', { name: 'Copiar resumo' }).click();
   await expect(page.getByRole('status')).toHaveText('Copiado');
   const copiado = await page.evaluate(() => window.__copiado);
   expect(copiado).toContain('14/12/2026');

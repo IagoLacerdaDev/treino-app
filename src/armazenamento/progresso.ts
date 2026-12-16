@@ -14,8 +14,20 @@ export const progressoSchema = z.object({
   pesoKg: numero,
   alcoolDoses: numero,
   observacoes: z.string().optional(),
+  /** Antigos: medidas do dia todo (hoje ficam em `medidas`, por treino). */
   duracaoMin: numero,
   distanciaKm: numero,
+  /** Por treino do dia (chave: idItem): fez ou não, duração e distância. */
+  medidas: z
+    .record(
+      z.string(),
+      z.object({ feito: z.boolean().optional(), duracaoMin: numero, distanciaKm: numero }),
+    )
+    .optional(),
+  /** Atividades feitas fora do plano do dia (ex.: correu no lugar do futevôlei). */
+  extras: z
+    .array(z.object({ atividade: z.string(), duracaoMin: numero, distanciaKm: numero }))
+    .optional(),
 });
 export type ProgressoDia = z.infer<typeof progressoSchema>;
 

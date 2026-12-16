@@ -1,11 +1,12 @@
 import { describe, expect, test } from 'vitest';
 import { chaveItem, type ProgressoDia } from '../armazenamento/progresso';
 import { dadosTeste } from '../teste/dados';
-import { planoDoDia } from './plano';
+import { idItem, planoDoDia } from './plano';
 import {
   COLUNAS_TREINOS,
   itensNaoFeitos,
   montarRegistros,
+  paraAssistente,
   paraCsv,
   paraTexto,
   paraTsv,
@@ -184,5 +185,75 @@ describe('exportação', () => {
     expect(texto).toContain('Musculação');
     expect(texto).toContain('Peso: 88,4 kg');
     expect(texto).toContain('Álcool: 0 dose(s)');
+  });
+});
+
+describe('o que foi feito, por treino', () => {
+  test('"Fiz" numa ficha sem exercícios marcados registra o treino', () => {
+    const itens = planoDoDia(dados, '2026-12-14', {}).itens;
+    const p = { itens: {}, medidas: { [idItem(itens[0]!)]: { feito: true } } };
+    expect(itensNaoFeitos(itens, p)).toEqual([]);
+    expect(montarRegistros(dados, '2026-12-14', itens, p)).toEqual([
+      { data: '2026-12-14', atividade: 'Musculação', detalhes: 'Ficha A: pernas, core e cardio' },
+    ]);
+  });
+
+  test('duração e distância de cada treino vão para o registro dele, com pace', () => {
+    const itens = planoDoDia(dados, '2026-12-17', {
+      '2026-12-17': ['corrida-intervalada', 'futevolei'],
+    }).itens;
+    const p = {
+      itens: {},
+      medidas: {
+        [idItem(itens[0]!)]: { duracaoMin: 30, distanciaKm: 5 },
+        [idItem(itens[1]!)]: { duracaoMin: 90 },
+      },
+    };
+    const [corrida, futevolei] = montarRegistros(dados, '2026-12-17', itens, p);
+    expect(corrida).toMatchObject({
+      atividade: 'Corrida',
+      duracaoMin: 30,
+      distanciaKm: 5,
+      paceMinKm: '6:00',
+    });
+    expect(futevolei).toMatchObject({ atividade: 'Futevôlei', duracaoMin: 90 });
+    expect(futevolei!.distanciaKm).toBeUndefined();
+  });
+
+  test('atividade sem exercícios marcada como "Não fiz" sai do registro', () => {
+    const itens = planoDoDia(dados, '2026-12-19', {}).itens;
+    const p = { itens: {}, medidas: { [idItem(itens[0]!)]: { feito: false } } };
+    expect(itensNaoFeitos(itens, p)).toEqual(itens);
+    expect(montarRegistros(dados, '2026-12-19', itens, p)[0]?.atividade).toBe('Descanso');
+  });
+
+  test('outra atividade, fora do plano, entra no registro', () => {
+    const itens = planoDoDia(dados, '2026-12-15', {}).itens; // futevôlei planejado, não feito
+    const regs = montarRegistros(dados, '2026-12-15', itens, {
+      itens: {},
+      pesoKg: 90,
+      extras: [{ atividade: 'corrida', duracaoMin: 20, distanciaKm: 3 }],
+    });
+    expect(regs).toEqual([
+      {
+        data: '2026-12-15',
+        atividade: 'Corrida',
+        duracaoMin: 20,
+        distanciaKm: 3,
+        paceMinKm: '6:40',
+        pesoKg: 90,
+        observacoes: 'Não feito: Futevôlei: aquecimento e hidratação',
+      },
+    ]);
+  });
+
+  test('texto para mandar a um assistente: pede para adicionar ao historico.csv, com as linhas', () => {
+    const regs = montarRegistros(dados, '2026-12-19', planoDoDia(dados, '2026-12-19', {}).itens, {
+      itens: {},
+    });
+    const texto = paraAssistente(regs);
+    expect(texto).toContain('historico.csv');
+    expect(texto).toContain('19/12/2026;Futebol;');
+    expect(texto).not.toContain('Data;Atividade');
   });
 });
