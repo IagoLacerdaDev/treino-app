@@ -1,6 +1,6 @@
 import { chaveItem, type ProgressoDia } from '../armazenamento/progresso';
 import type { Dados } from '../dados/carregar';
-import type { RegistroHistorico } from '../dados/schemas';
+import { NOME_DESCANSO, type RegistroHistorico } from '../dados/schemas';
 import { formatarDataBR, formatarNumeroBR } from '../dados/texto';
 import { exerciciosItem, nomeAtividade, tituloItem, type ItemPlano } from './plano';
 
@@ -30,13 +30,50 @@ function juntarObservacoes(...partes: Array<string | undefined>): string | undef
   return limpas.map((p, i) => (i < limpas.length - 1 && !/[.!?]$/.test(p) ? `${p}.` : p)).join(' ');
 }
 
-/** Um registro por treino do dia, no formato da aba Treinos. */
+const algoMarcado = (item: ItemPlano, p: ProgressoDia) =>
+  exerciciosItem(item).some((ex) => p.itens[chaveItem(item, ex.nome)]?.feito);
+
+/**
+ * Treinos do dia que não foram feitos: têm exercícios e nenhum está marcado. Um roteiro
+ * (corrida, futevôlei...) com duração ou distância informada conta como feito.
+ * Atividades sem exercícios (ex.: futebol) não têm como ser marcadas e contam como feitas.
+ */
+export function itensNaoFeitos(itens: ItemPlano[], p: ProgressoDia): ItemPlano[] {
+  const comMedidas = p.duracaoMin !== undefined || p.distanciaKm !== undefined;
+  return itens.filter(
+    (item) =>
+      exerciciosItem(item).length > 0 &&
+      !algoMarcado(item, p) &&
+      !(item.tipo === 'roteiro' && comMedidas),
+  );
+}
+
+/**
+ * Um registro por treino feito no dia, no formato da aba Treinos. Treino planejado e não
+ * feito não vira registro (senão contaria como treino no histórico): fica anotado nas
+ * observações e, se nada foi feito, o dia sai como descanso.
+ */
 export function montarRegistros(
   dados: Dados,
   iso: string,
-  itens: ItemPlano[],
+  todos: ItemPlano[],
   p: ProgressoDia,
 ): RegistroHistorico[] {
+  const naoFeitos = itensNaoFeitos(todos, p);
+  const planejados = naoFeitos.map(tituloItem).join(' + ');
+  const itens = todos.filter((item) => !naoFeitos.includes(item));
+  if (itens.length === 0 && naoFeitos.length > 0) {
+    const registro: RegistroHistorico = {
+      data: iso,
+      atividade: NOME_DESCANSO,
+      detalhes: `Sem treino (planejado: ${planejados})`,
+    };
+    if (p.alcoolDoses !== undefined) registro.alcoolDoses = p.alcoolDoses;
+    if (p.pesoKg !== undefined) registro.pesoKg = p.pesoKg;
+    const obs = p.observacoes?.trim();
+    if (obs) registro.observacoes = obs;
+    return [registro];
+  }
   const alvoMedidas = Math.max(
     0,
     itens.findIndex((it) => it.tipo === 'roteiro' || it.tipo === 'atividade'),
@@ -65,6 +102,7 @@ export function montarRegistros(
     }
     const observacoes = juntarObservacoes(
       primeiro ? p.observacoes : undefined,
+      primeiro && naoFeitos.length > 0 ? `Não feito: ${planejados}` : undefined,
       naoMarcados.length > 0 && feitos.length > 0
         ? `Não marcados: ${naoMarcados.join(', ')}`
         : undefined,

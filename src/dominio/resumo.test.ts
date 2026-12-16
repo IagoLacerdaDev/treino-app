@@ -2,7 +2,14 @@ import { describe, expect, test } from 'vitest';
 import { chaveItem, type ProgressoDia } from '../armazenamento/progresso';
 import { dadosTeste } from '../teste/dados';
 import { planoDoDia } from './plano';
-import { COLUNAS_TREINOS, montarRegistros, paraCsv, paraTexto, paraTsv } from './resumo';
+import {
+  COLUNAS_TREINOS,
+  itensNaoFeitos,
+  montarRegistros,
+  paraCsv,
+  paraTexto,
+  paraTsv,
+} from './resumo';
 
 const dados = dadosTeste();
 
@@ -62,7 +69,7 @@ describe('montarRegistros', () => {
   test('duração e distância vão para o treino que não é ficha', () => {
     const itens = planoDoDia(dados, '2026-12-14', { '2026-12-14': ['A', 'corrida'] }).itens;
     const regs = montarRegistros(dados, '2026-12-14', itens, {
-      itens: {},
+      itens: { [chaveItem(itens[0]!, 'Leg press')]: { feito: true } },
       pesoKg: 90,
       duracaoMin: 40,
       distanciaKm: 5,
@@ -75,6 +82,64 @@ describe('montarRegistros', () => {
       distanciaKm: 5,
       paceMinKm: '8:00',
     });
+  });
+
+  test('ficha sem nenhum exercício marcado não vira treino: o dia sai como descanso', () => {
+    const itens = planoDoDia(dados, '2026-12-14', {}).itens;
+    expect(
+      montarRegistros(dados, '2026-12-14', itens, {
+        itens: {},
+        pesoKg: 88,
+        observacoes: 'Gripado',
+      }),
+    ).toEqual([
+      {
+        data: '2026-12-14',
+        atividade: 'Descanso',
+        detalhes: 'Sem treino (planejado: Ficha A: pernas, core e cardio)',
+        pesoKg: 88,
+        observacoes: 'Gripado',
+      },
+    ]);
+  });
+
+  test('marcar e depois desmarcar tudo também conta como não feito', () => {
+    const itens = planoDoDia(dados, '2026-12-14', {}).itens;
+    const p = { itens: { [chaveItem(itens[0]!, 'Leg press')]: { feito: false, cargaKg: 80 } } };
+    expect(montarRegistros(dados, '2026-12-14', itens, p)[0]?.atividade).toBe('Descanso');
+  });
+
+  test('dia com dois treinos: o não feito sai do registro e fica anotado', () => {
+    const itens = planoDoDia(dados, '2026-12-14', { '2026-12-14': ['A', 'corrida'] }).itens;
+    const regs = montarRegistros(dados, '2026-12-14', itens, {
+      itens: {},
+      pesoKg: 90,
+      duracaoMin: 30,
+    });
+    expect(regs).toEqual([
+      {
+        data: '2026-12-14',
+        atividade: 'Corrida',
+        duracaoMin: 30,
+        pesoKg: 90,
+        observacoes: 'Não feito: Ficha A: pernas, core e cardio',
+      },
+    ]);
+  });
+
+  test('roteiro sem marcação mas com duração informada conta como feito', () => {
+    const itens = planoDoDia(dados, '2026-12-15', {}).itens; // terça: futevôlei (roteiro)
+    const regs = montarRegistros(dados, '2026-12-15', itens, { itens: {}, duracaoMin: 90 });
+    expect(regs[0]).toMatchObject({ atividade: 'Futevôlei', duracaoMin: 90 });
+    expect(itensNaoFeitos(itens, { itens: {}, duracaoMin: 90 })).toEqual([]);
+    expect(itensNaoFeitos(itens, { itens: {} })).toEqual(itens);
+  });
+
+  test('atividade sem exercícios (ex.: Baba) continua contando como feita', () => {
+    const itens = planoDoDia(dados, '2026-12-19', {}).itens;
+    expect(montarRegistros(dados, '2026-12-19', itens, { itens: {} })[0]?.atividade).toBe(
+      'Futebol',
+    );
   });
 
   test('descanso', () => {

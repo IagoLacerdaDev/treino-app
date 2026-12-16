@@ -4,8 +4,8 @@ import { CampoNumero } from '../../componentes/CampoNumero';
 import { useDados } from '../../dados/contexto';
 import { hojeISO, somarDias } from '../../dados/datas';
 import { rotuloData } from '../../dominio/formato';
-import { planoDoDia } from '../../dominio/plano';
-import { montarRegistros, paraCsv, paraTexto, paraTsv } from '../../dominio/resumo';
+import { planoDoDia, tituloItem } from '../../dominio/plano';
+import { itensNaoFeitos, montarRegistros, paraCsv, paraTexto, paraTsv } from '../../dominio/resumo';
 
 async function copiar(texto: string): Promise<boolean> {
   try {
@@ -47,6 +47,7 @@ export function TelaRegistrar({ data }: { data?: string }) {
   const { itens } = planoDoDia(dados, iso, excecoes);
   const regs = montarRegistros(dados, iso, itens, progresso);
   const texto = paraTexto(regs);
+  const naoFeitos = itensNaoFeitos(itens, progresso);
   const temMedidas = itens.some((i) => i.tipo === 'roteiro' || i.tipo === 'atividade');
 
   const mudar =
@@ -112,6 +113,17 @@ export function TelaRegistrar({ data }: { data?: string }) {
           className="rounded-xl border border-zinc-300 bg-white p-3 text-base dark:border-zinc-700 dark:bg-zinc-900"
         />
       </div>
+
+      {naoFeitos.length > 0 && (
+        <p
+          role="note"
+          className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100"
+        >
+          Nada marcado em {naoFeitos.map(tituloItem).join(' + ')}. Fica fora do registro, para não
+          contar como treino. Se você fez, marque os exercícios na tela Hoje
+          {naoFeitos.some((i) => i.tipo === 'roteiro') ? ' ou informe a duração' : ''}.
+        </p>
+      )}
 
       <h2 className="text-lg font-bold">Resumo</h2>
       <pre

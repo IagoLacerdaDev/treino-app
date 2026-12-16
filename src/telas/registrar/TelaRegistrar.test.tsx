@@ -36,3 +36,15 @@ test('permite registrar o dia anterior', async () => {
   expect(screen.getByTestId('resumo-texto')).toHaveTextContent('Treino de 13/12/2026');
   expect(screen.getByLabelText('Peso (kg)')).toHaveValue('90');
 });
+
+test('avisa quando um treino do dia não tem nada marcado e fica fora do registro', () => {
+  render(
+    <ProvedorDados dados={dadosTeste()}>
+      <TelaRegistrar data="2026-12-14" />
+    </ProvedorDados>,
+  );
+  expect(screen.getByRole('note')).toHaveTextContent(
+    'Nada marcado em Ficha A: pernas, core e cardio. Fica fora do registro',
+  );
+  expect(screen.getByTestId('resumo-texto')).toHaveTextContent('Descanso');
+});
