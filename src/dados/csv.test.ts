@@ -21,7 +21,7 @@ describe('lerCsv', () => {
   });
 
   test('remove o BOM', () => {
-    expect(lerCsv('﻿Data;Atividade')).toEqual([['Data', 'Atividade']]);
+    expect(lerCsv('\uFEFFData;Atividade')).toEqual([['Data', 'Atividade']]);
   });
 
   test('aceita separador dentro de aspas e aspas escapadas', () => {

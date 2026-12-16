@@ -1,0 +1,145 @@
+import type { z } from 'zod';
+import { normalizar, type ErroDados, type NomeArquivo } from './erros';
+import { parseFichas } from './parse-fichas';
+import { parseHistorico } from './parse-historico';
+import {
+  ATIVIDADE_FICHAS,
+  DESCANSO,
+  NOME_DESCANSO,
+  atividadeSchema,
+  roteiroSchema,
+  semanaSchema,
+  type Atividade,
+  type Ficha,
+  type RefTreino,
+  type RegistroHistorico,
+  type Roteiro,
+  type Semana,
+} from './schemas';
+
+export type Brutos = Record<NomeArquivo, string>;
+
+export type Dados = {
+  fichas: Ficha[];
+  roteiros: Roteiro[];
+  atividades: Atividade[];
+  semana: Semana;
+  historico: RegistroHistorico[];
+};
+
+export type ResultadoCarga = { ok: true; dados: Dados } | { ok: false; erros: ErroDados[] };
+
+function lerJson<T>(
+  arquivo: NomeArquivo,
+  texto: string,
+  schema: z.ZodType<T>,
+  erros: ErroDados[],
+): T | null {
+  let bruto: unknown;
+  try {
+    bruto = JSON.parse(texto.replace(/^\uFEFF/, ''));
+  } catch (e) {
+    erros.push({ arquivo, mensagem: `JSON inválido: ${(e as Error).message}` });
+    return null;
+  }
+  const r = schema.safeParse(bruto);
+  if (!r.success) {
+    for (const issue of r.error.issues) {
+      erros.push({ arquivo, campo: issue.path.join('.') || undefined, mensagem: issue.message });
+    }
+    return null;
+  }
+  return r.data;
+}
+
+const lista = (ref: RefTreino) => (Array.isArray(ref) ? ref : [ref]);
+
+export function carregarDados(brutos: Brutos): ResultadoCarga {
+  const erros: ErroDados[] = [];
+  const { fichas, erros: errosFichas } = parseFichas(brutos['fichas.csv']);
+  const { registros, erros: errosHist } = parseHistorico(brutos['historico.csv']);
+  erros.push(...errosFichas, ...errosHist);
+  const atividades = lerJson(
+    'atividades.json',
+    brutos['atividades.json'],
+    atividadeSchema.array(),
+    erros,
+  );
+  const roteiros = lerJson('roteiros.json', brutos['roteiros.json'], roteiroSchema.array(), erros);
+  const semana = lerJson('semana.json', brutos['semana.json'], semanaSchema, erros);
+  if (!atividades || !roteiros || !semana || erros.length > 0) {
+    return { ok: false, erros };
+  }
+
+  // ids únicos entre fichas, roteiros e atividades
+  const vistos = new Map<string, NomeArquivo>();
+  const registrar = (id: string, arquivo: NomeArquivo, campo: string) => {
+    if (id === DESCANSO) {
+      erros.push({ arquivo, campo, mensagem: `"${DESCANSO}" é reservado para dias sem treino.` });
+    } else if (vistos.has(id)) {
+      erros.push({ arquivo, campo, mensagem: `O id "${id}" já é usado em ${vistos.get(id)}.` });
+    } else {
+      vistos.set(id, arquivo);
+    }
+  };
+  fichas.forEach((f) => registrar(f.id, 'fichas.csv', `Ficha ${f.id}`));
+  roteiros.forEach((r, i) => registrar(r.id, 'roteiros.json', `${i}.id`));
+  atividades.forEach((a, i) => registrar(a.id, 'atividades.json', `${i}.id`));
+
+  const idsAtividade = new Set(atividades.map((a) => a.id));
+  const idsRoteiro = new Set(roteiros.map((r) => r.id));
+  if (!idsAtividade.has(ATIVIDADE_FICHAS)) {
+    erros.push({
+      arquivo: 'atividades.json',
+      mensagem: `Falta a atividade "${ATIVIDADE_FICHAS}", usada para registrar as fichas.`,
+    });
+  }
+  atividades.forEach((a, i) => {
+    if (a.roteiro && !idsRoteiro.has(a.roteiro)) {
+      erros.push({
+        arquivo: 'atividades.json',
+        campo: `${i}.roteiro`,
+        mensagem: `Roteiro "${a.roteiro}" não existe.`,
+      });
+    }
+  });
+  roteiros.forEach((r, i) => {
+    if (!idsAtividade.has(r.atividade)) {
+      erros.push({
+        arquivo: 'roteiros.json',
+        campo: `${i}.atividade`,
+        mensagem: `Atividade "${r.atividade}" não existe.`,
+      });
+    }
+  });
+
+  const conferirRef = (ref: RefTreino, campo: string) => {
+    for (const id of lista(ref)) {
+      if (id !== DESCANSO && !vistos.has(id)) {
+        erros.push({
+          arquivo: 'semana.json',
+          campo,
+          mensagem: `"${id}" não é uma ficha, roteiro, atividade nem "${DESCANSO}".`,
+        });
+      }
+    }
+  };
+  for (const [dia, ref] of Object.entries(semana.dias)) conferirRef(ref, `dias.${dia}`);
+  for (const [data, ref] of Object.entries(semana.excecoes ?? {}))
+    conferirRef(ref, `excecoes.${data}`);
+
+  const nomes = new Set([...atividades.map((a) => normalizar(a.nome)), normalizar(NOME_DESCANSO)]);
+  for (const r of registros) {
+    if (!nomes.has(normalizar(r.atividade))) {
+      erros.push({
+        arquivo: 'historico.csv',
+        linha: r.linha,
+        campo: 'Atividade',
+        mensagem: `"${r.atividade}" não está em atividades.json.`,
+      });
+    }
+  }
+
+  if (erros.length > 0) return { ok: false, erros };
+  return { ok: true, dados: { fichas, roteiros, atividades, semana, historico: registros } };
+}

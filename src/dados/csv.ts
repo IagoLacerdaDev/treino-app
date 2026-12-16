@@ -1,6 +1,6 @@
 /** Lê um CSV exportado do Excel (separador `;` ou `,`, aspas, BOM, CRLF). */
 export function lerCsv(texto: string): string[][] {
-  const fonte = texto.replace(/^﻿/, '');
+  const fonte = texto.replace(/^\uFEFF/, '');
   const separador = detectarSeparador(fonte);
   const linhas: string[][] = [];
   let linha: string[] = [];

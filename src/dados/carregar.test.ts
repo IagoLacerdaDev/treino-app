@@ -1,0 +1,125 @@
+import { describe, expect, test } from 'vitest';
+import { carregarDados, type Brutos } from './carregar';
+
+const CAB = 'Exercício;Séries x repetições;Alternativa;Dicas de execução';
+
+function brutos(sobrescrever: Partial<Brutos> = {}): Brutos {
+  return {
+    'fichas.csv': ['Ficha A (segunda): pernas', CAB, 'Leg press;2 x 12;;'].join('\n'),
+    'historico.csv': [
+      'Data;Atividade;Detalhes',
+      '14/12/2026;Musculação;Ficha A',
+      '15/12/2026;Descanso;',
+    ].join('\n'),
+    'semana.json': JSON.stringify({
+      dias: {
+        segunda: 'A',
+        terca: 'futevolei',
+        quarta: 'descanso',
+        quinta: ['corrida', 'futevolei'],
+        sexta: 'A',
+        sabado: 'descanso',
+        domingo: 'descanso',
+      },
+      excecoes: { '2026-12-16': 'avulso' },
+    }),
+    'roteiros.json': JSON.stringify([
+      {
+        id: 'futevolei-aquecimento',
+        titulo: 'Futevôlei',
+        atividade: 'futevolei',
+        exercicios: [{ nome: 'Trote', seriesReps: '5 min' }],
+      },
+      {
+        id: 'avulso',
+        titulo: 'Pernas',
+        atividade: 'musculacao',
+        exercicios: [{ nome: 'Agachamento', seriesReps: '3 x 10' }],
+      },
+    ]),
+    'atividades.json': JSON.stringify([
+      { id: 'musculacao', nome: 'Musculação' },
+      { id: 'corrida', nome: 'Corrida' },
+      { id: 'futevolei', nome: 'Futevôlei', roteiro: 'futevolei-aquecimento' },
+    ]),
+    ...sobrescrever,
+  };
+}
+
+describe('carregarDados', () => {
+  test('dados válidos', () => {
+    const r = carregarDados(brutos());
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.dados.fichas).toHaveLength(1);
+    expect(r.dados.historico).toHaveLength(2);
+    expect(r.dados.semana.dias.quinta).toEqual(['corrida', 'futevolei']);
+  });
+
+  test('semana apontando para id inexistente', () => {
+    const semana = JSON.parse(brutos()['semana.json']);
+    semana.dias.segunda = 'Z';
+    const r = carregarDados(brutos({ 'semana.json': JSON.stringify(semana) }));
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.erros).toContainEqual(
+      expect.objectContaining({ arquivo: 'semana.json', campo: 'dias.segunda' }),
+    );
+  });
+
+  test('JSON quebrado cita o arquivo', () => {
+    const r = carregarDados(brutos({ 'roteiros.json': '[{' }));
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.erros[0]).toMatchObject({ arquivo: 'roteiros.json' });
+  });
+
+  test('campo obrigatório ausente no JSON vira erro com o caminho', () => {
+    const r = carregarDados(brutos({ 'atividades.json': JSON.stringify([{ id: 'musculacao' }]) }));
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.erros).toContainEqual(
+      expect.objectContaining({ arquivo: 'atividades.json', campo: '0.nome' }),
+    );
+  });
+
+  test('ids repetidos entre fichas, roteiros e atividades', () => {
+    const atividades = JSON.parse(brutos()['atividades.json']);
+    atividades.push({ id: 'A', nome: 'Outra' });
+    const r = carregarDados(brutos({ 'atividades.json': JSON.stringify(atividades) }));
+    expect(r.ok).toBe(false);
+  });
+
+  test('exige a atividade musculacao e proíbe o id reservado descanso', () => {
+    const r1 = carregarDados(
+      brutos({
+        'atividades.json': JSON.stringify([
+          { id: 'corrida', nome: 'Corrida' },
+          { id: 'futevolei', nome: 'Futevôlei' },
+        ]),
+      }),
+    );
+    expect(r1.ok).toBe(false);
+    const atividades = JSON.parse(brutos()['atividades.json']);
+    atividades.push({ id: 'descanso', nome: 'Descanso' });
+    expect(carregarDados(brutos({ 'atividades.json': JSON.stringify(atividades) })).ok).toBe(false);
+  });
+
+  test('atividade do histórico precisa existir (sem diferenciar acento e caixa)', () => {
+    const ok = carregarDados(
+      brutos({ 'historico.csv': 'Data;Atividade\n01/12/2026;musculacao\n02/12/2026;FUTEVOLEI' }),
+    );
+    expect(ok.ok).toBe(true);
+    const r = carregarDados(brutos({ 'historico.csv': 'Data;Atividade\n01/12/2026;Natação' }));
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.erros[0]).toMatchObject({ arquivo: 'historico.csv', linha: 2, campo: 'Atividade' });
+  });
+
+  test('roteiro de atividade inexistente', () => {
+    const roteiros = JSON.parse(brutos()['roteiros.json']);
+    roteiros[0].atividade = 'natacao';
+    const r = carregarDados(brutos({ 'roteiros.json': JSON.stringify(roteiros) }));
+    expect(r.ok).toBe(false);
+  });
+});
