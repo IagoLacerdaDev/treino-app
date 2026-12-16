@@ -1,2 +1,4 @@
 * text=auto eol=lf
 *.png binary
+# CSVs do Excel podem vir em Windows-1252 e CRLF: guardar como estão
+*.csv -text
