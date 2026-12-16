@@ -1,5 +1,5 @@
 import type { Dados } from '../dados/carregar';
-import { diaSemanaDe } from '../dados/datas';
+import { diaSemanaDe, inicioSemana } from '../dados/datas';
 import {
   ATIVIDADE_FICHAS,
   DESCANSO,
@@ -42,7 +42,23 @@ function resolverTodos(dados: Dados, ref: RefTreino | undefined): ItemPlano[] | 
   return itens.every((i) => i !== null) ? (itens as ItemPlano[]) : null;
 }
 
-/** Treino(s) de uma data: exceção da interface > exceção do arquivo > padrão da semana. */
+const diaUTC = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
+
+/** Em que semana do rodízio (1 a total) cai a data; null se não houver rodízio. */
+export function semanaDoCiclo(dados: Dados, iso: string): { numero: number; total: number } | null {
+  const ciclo = dados.semana.ciclo;
+  if (!ciclo) return null;
+  const total = ciclo.semanas.length;
+  const semanas = Math.round(
+    (diaUTC(inicioSemana(iso)) - diaUTC(inicioSemana(ciclo.inicio))) / (7 * 86_400_000),
+  );
+  return { numero: (((semanas % total) + total) % total) + 1, total };
+}
+
+/**
+ * Treino(s) de uma data: exceção da interface > exceção do arquivo > semana do rodízio >
+ * padrão da semana.
+ */
 export function planoDoDia(
   dados: Dados,
   iso: string,
@@ -56,7 +72,10 @@ export function planoDoDia(
   if (arquivo !== undefined && itensArquivo) {
     return { ref: arquivo, itens: itensArquivo, origem: 'arquivo' };
   }
-  const padrao = dados.semana.dias[diaSemanaDe(iso)];
+  const dia = diaSemanaDe(iso);
+  const doCiclo = semanaDoCiclo(dados, iso);
+  const padrao =
+    (doCiclo && dados.semana.ciclo?.semanas[doCiclo.numero - 1]?.[dia]) || dados.semana.dias[dia];
   return { ref: padrao, itens: resolverTodos(dados, padrao) ?? [], origem: 'padrao' };
 }
 

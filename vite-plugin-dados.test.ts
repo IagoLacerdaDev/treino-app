@@ -3,7 +3,10 @@ import os from 'node:os';
 import path from 'node:path';
 import type { ResolvedConfig } from 'vite';
 import { describe, expect, test } from 'vitest';
+import { carregarDados } from './src/dados/carregar';
+import { inicioSemana, somarDias } from './src/dados/datas';
 import { validarBrutos } from './src/dados/validar';
+import { idItem, planoDoDia } from './src/dominio/plano';
 import { ARQUIVOS_DADOS, decodificar, pluginDados } from './vite-plugin-dados';
 
 describe('decodificar', () => {
@@ -114,5 +117,50 @@ describe('imagens dos exercícios', () => {
   test('sem a pasta imagens, não há imagens', () => {
     const semPasta = (dir: string) => fs.rmSync(path.join(dir, 'imagens'), { recursive: true });
     expect(carregar(pastaDados(semPasta), 'serve').midia).toEqual({ urls: {}, creditos: {} });
+  });
+});
+
+describe('modelo de emagrecimento (modelos/emagrecimento)', () => {
+  function modelo() {
+    const { codigo, midia } = carregar(path.resolve('modelos', 'emagrecimento'));
+    const brutos = JSON.parse(/^export default (.*);$/m.exec(codigo)![1]!);
+    const r = carregarDados(brutos, midia);
+    if (!r.ok) throw new Error(JSON.stringify(r.erros));
+    return r.dados;
+  }
+
+  test('é válido, começa sem histórico e tem rodízio de 4 semanas', () => {
+    const dados = modelo();
+    expect(dados.historico).toEqual([]);
+    expect(dados.semana.ciclo?.semanas).toHaveLength(4);
+  });
+
+  test('toda semana tem musculação, corrida (ou outro cardio) e um descanso, e as semanas variam', () => {
+    const dados = modelo();
+    const inicio = dados.semana.ciclo!.inicio;
+    const semanas = [0, 1, 2, 3].map((s) =>
+      Array.from(
+        { length: 7 },
+        (_, d) => planoDoDia(dados, somarDias(inicioSemana(inicio), s * 7 + d), {}).itens,
+      ).flat(),
+    );
+    for (const itens of semanas) {
+      expect(itens.filter((i) => i.tipo === 'ficha').length).toBeGreaterThanOrEqual(2);
+      expect(itens.some((i) => i.tipo === 'roteiro' && i.roteiro.atividade === 'corrida')).toBe(
+        true,
+      );
+      expect(itens.filter((i) => i.tipo === 'descanso')).toHaveLength(1);
+    }
+    const assinatura = semanas.map((itens) => itens.map(idItem).join(','));
+    expect(new Set(assinatura).size).toBe(4);
+  });
+
+  test('a corrida de cada roteiro pode virar outro esporte (tem alternativa)', () => {
+    for (const r of modelo().roteiros.filter((r) => r.atividade === 'corrida')) {
+      expect(
+        r.exercicios.some((ex) => ex.alternativa),
+        r.id,
+      ).toBe(true);
+    }
   });
 });

@@ -1,14 +1,29 @@
 # Treino
 
-PWA pessoal, mobile first, para acompanhar treinos no celular (pensado para o iPhone, na academia). Substitui a consulta diária a uma planilha com as abas "Fichas" e "Treinos".
+PWA pessoal, mobile first (com layout próprio para computador), para acompanhar treinos no celular (pensado para o iPhone, na academia). Substitui a consulta diária a uma planilha com as abas "Fichas" e "Treinos".
 
-- **Hoje:** o treino do dia, com caixa de feito, carga (kg), dicas recolhíveis, barra de progresso e cronômetro de descanso (60, 75 e 90 s).
-- **Semana:** os sete dias com o treino de cada um. Tocar num dia troca o treino (salvo no aparelho).
+- **Hoje:** o treino do dia, com caixa de feito, carga (kg), "Como fazer" (dicas, ilustração e vídeo), troca pela alternativa, barra de progresso e cronômetro de descanso (60, 75 e 90 s).
+- **Semana:** os sete dias com o treino de cada um e, com rodízio, a semana do ciclo. Tocar num dia troca o treino (salvo no aparelho).
 - **Fichas:** consulta de todas as fichas e roteiros.
 - **Histórico:** resumo, gráficos (peso, treinos por semana, km por semana, doses por semana) e lista de registros.
 - **Registrar:** resumo do dia para copiar como texto, copiar como linha da planilha ou baixar em CSV.
 
 Sem backend: os dados vêm de arquivos e o progresso do dia fica no `localStorage`. Funciona offline e pode ser adicionado à tela de início.
+
+## Modelo pronto: emagrecimento
+
+[`modelos/emagrecimento/`](modelos/emagrecimento/) é um ponto de partida para quem quer emagrecer: musculação de corpo inteiro (fichas A e B) três vezes por semana, corrida duas vezes, um dia de esporte à escolha e um de descanso, num rodízio de 4 semanas:
+
+| Semana       | Seg | Ter               | Qua | Qui               | Sex | Sáb           | Dom      |
+| ------------ | --- | ----------------- | --- | ----------------- | --- | ------------- | -------- |
+| 1 (base)     | A   | Trote e caminhada | B   | Trote e caminhada | A   | Esporte       | Descanso |
+| 2            | B   | Corrida contínua  | A   | Intervalada       | B   | Esporte       | Descanso |
+| 3            | A   | Corrida contínua  | B   | Intervalada       | A   | Corrida longa | Descanso |
+| 4 (variação) | B   | Bike              | A   | Corrida contínua  | B   | Esporte       | Descanso |
+
+A corrida pode virar outro esporte de dois jeitos: no próprio treino, com "Trocar pela alternativa" (bike, natação, trilha), ou na tela Semana, trocando o dia por qualquer atividade da lista (futebol, futevôlei, beach tennis, natação, dança...).
+
+Para usar: copie os arquivos da pasta para a sua pasta de dados (`data/` no repositório privado) e ajuste `ciclo.inicio` para a segunda-feira em que você vai começar. Para só olhar: `DATA_DIR=modelos/emagrecimento pnpm dev`. É uma sugestão genérica, não uma prescrição: se tiver alguma condição de saúde, confira com um profissional antes.
 
 ## Dois repositórios: código público, dados privados
 
@@ -52,6 +67,8 @@ Tabelas empilhadas, separadas por linha em branco. Cada uma tem:
 1. título: `Ficha A (segunda): pernas, core e cardio` (o dia entre parênteses é opcional);
 2. cabeçalho: `Exercício; Séries x repetições; Alternativa; Dicas de execução`, com a coluna opcional `Imagem` no fim;
 3. uma linha por exercício.
+
+A `Alternativa` aparece no cartão com o botão "Trocar pela alternativa": o exercício passa a ser feito na outra versão (nome, vídeo e o registro do dia usam a alternativa). A troca fica salva no aparelho, só para aquele dia.
 
 Na coluna `Imagem`, os nomes dos arquivos da pasta `imagens/`, separados por vírgula: `leg-press-1.svg, leg-press-2.svg`. Com dois ou mais, o app alterna as imagens como uma animação.
 
@@ -137,7 +154,19 @@ Use imagens suas ou com licença livre. As ilustrações do [Everkinetic](https:
 
 Cada valor é o id de uma ficha, de um roteiro, de uma atividade ou `descanso`, ou uma lista deles (dois treinos no dia). O id não pode repetir entre fichas, roteiros e atividades.
 
-A troca feita na tela Semana fica só no aparelho e vale mais que `excecoes`, que por sua vez vale mais que `dias`.
+Rodízio de semanas (opcional): `ciclo` faz as semanas variarem. A partir da semana de `inicio`, a semana 1 usa as trocas de `semanas[0]`, a 2 as de `semanas[1]` e assim por diante; depois da última, recomeça. Dia que a semana não cita usa `dias`.
+
+```json
+"ciclo": {
+  "inicio": "2027-01-04",
+  "semanas": [
+    { "terca": "corrida-base", "quinta": "corrida-base" },
+    { "terca": "corrida-continua", "quinta": "corrida-intervalada", "sabado": "corrida-longa" }
+  ]
+}
+```
+
+A troca feita na tela Semana fica só no aparelho e vale mais que `excecoes`, que vale mais que `ciclo`, que vale mais que `dias`.
 
 ## Atualizar os CSVs
 
@@ -215,6 +244,7 @@ Abra a URL no Safari, entre com o código do Access, toque em **Compartilhar > A
 
 ```
 exemplo/                 dados fictícios (CI e desenvolvimento)
+modelos/emagrecimento/   modelo pronto: musculação + corrida em rodízio de 4 semanas
 src/dados/               leitura de CSV/JSON, validação (zod), datas
 src/dominio/             plano do dia, resumo/exportação, estatísticas, cronômetro
 src/armazenamento/       localStorage versionado (prefixo treino:v1:)

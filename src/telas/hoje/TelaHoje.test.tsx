@@ -56,3 +56,34 @@ test('atividade sem roteiro mostra o nome dela', () => {
   renderizar('2026-12-19');
   expect(screen.getByRole('heading', { name: /Baba/ })).toBeInTheDocument();
 });
+
+test('troca o exercício pela alternativa e volta, e a troca fica salva', async () => {
+  const { unmount } = renderizar('2026-12-14');
+  const card = () => screen.getAllByTestId('exercicio')[1]!;
+  expect(within(card()).getByText('Alternativa: Agachamento no smith')).toBeInTheDocument();
+
+  await userEvent.click(within(card()).getByRole('button', { name: 'Trocar pela alternativa' }));
+  expect(
+    within(card()).getByRole('checkbox', { name: 'Feito: Agachamento no smith' }),
+  ).toBeInTheDocument();
+  expect(within(card()).getByText('No lugar de: Leg press')).toBeInTheDocument();
+  // a ilustração é do exercício original: some na troca; o vídeo busca a alternativa
+  expect(within(card()).queryByRole('img', { hidden: true })).not.toBeInTheDocument();
+  expect(within(card()).getByRole('link', { name: /vídeo/i })).toHaveAttribute(
+    'href',
+    expect.stringContaining('Agachamento%20no%20smith'),
+  );
+
+  unmount();
+  renderizar('2026-12-14');
+  await userEvent.click(within(card()).getByRole('button', { name: 'Voltar ao original' }));
+  expect(within(card()).getByRole('checkbox', { name: 'Feito: Leg press' })).toBeInTheDocument();
+});
+
+test('exercício sem alternativa não tem botão de troca', () => {
+  renderizar('2026-12-15');
+  const semAlternativa = screen.getAllByTestId('exercicio')[0]!;
+  expect(
+    within(semAlternativa).queryByRole('button', { name: /alternativa/ }),
+  ).not.toBeInTheDocument();
+});

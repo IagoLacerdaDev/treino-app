@@ -8,6 +8,9 @@ type Props = {
   feito: boolean;
   cargaKg?: number;
   comCarga?: boolean;
+  /** Feito na versão "alternativa" do exercício. */
+  trocado?: boolean;
+  onTrocar?: (trocado: boolean) => void;
   onFeito: (feito: boolean) => void;
   onCarga: (cargaKg: number | undefined) => void;
 };
@@ -17,10 +20,16 @@ export function CartaoExercicio({
   feito,
   cargaKg,
   comCarga = true,
+  trocado = false,
+  onTrocar,
   onFeito,
   onCarga,
 }: Props) {
   const id = useId();
+  const alternativa = exercicio.alternativa;
+  const emUso = trocado && alternativa ? alternativa : undefined;
+  // na troca, a ilustração e as dicas são do original: o "Como fazer" busca só a alternativa
+  const exibido: Exercicio = emUso ? { nome: emUso, seriesReps: exercicio.seriesReps } : exercicio;
   const [texto, setTexto] = useState(cargaKg === undefined ? '' : formatarNumeroBR(cargaKg));
 
   return (
@@ -38,7 +47,7 @@ export function CartaoExercicio({
           type="checkbox"
           checked={feito}
           onChange={(e) => onFeito(e.target.checked)}
-          aria-label={`Feito: ${exercicio.nome}`}
+          aria-label={`Feito: ${exibido.nome}`}
           className="mt-0.5 h-11 w-11 shrink-0 cursor-pointer accent-emerald-600"
         />
         <div className="min-w-0 flex-1">
@@ -46,15 +55,27 @@ export function CartaoExercicio({
             htmlFor={`${id}-feito`}
             className="block cursor-pointer font-semibold leading-snug"
           >
-            {exercicio.nome}
+            {exibido.nome}
           </label>
           <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">
             {exercicio.seriesReps}
           </p>
-          {exercicio.alternativa && (
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
-              Alternativa: {exercicio.alternativa}
-            </p>
+          {alternativa && (
+            <div className="flex flex-wrap items-center gap-x-2 text-sm text-zinc-600 dark:text-zinc-400">
+              <span>
+                {emUso ? `No lugar de: ${exercicio.nome}` : `Alternativa: ${alternativa}`}
+              </span>
+              {onTrocar && (
+                <button
+                  type="button"
+                  onClick={() => onTrocar(!trocado)}
+                  className="-my-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 font-medium text-sky-700 hover:bg-sky-50 dark:text-sky-400 dark:hover:bg-sky-950"
+                >
+                  <span aria-hidden="true">⇄</span>
+                  {emUso ? 'Voltar ao original' : 'Trocar pela alternativa'}
+                </button>
+              )}
+            </div>
           )}
         </div>
       </div>
@@ -78,7 +99,7 @@ export function CartaoExercicio({
             />
           </div>
         )}
-        <ComoFazer exercicio={exercicio} />
+        <ComoFazer key={exibido.nome} exercicio={exibido} />
       </div>
     </li>
   );

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "musculacao",
+    "nome": "Musculação"
+  },
+  {
+    "id": "corrida",
+    "nome": "Corrida"
+  },
+  {
+    "id": "esporte",
+    "nome": "Esporte",
+    "rotulo": "Esporte à escolha",
+    "roteiro": "esporte-livre"
+  },
+  {
+    "id": "bike",
+    "nome": "Bike"
+  },
+  {
+    "id": "natacao",
+    "nome": "Natação"
+  },
+  {
+    "id": "caminhada",
+    "nome": "Caminhada"
+  },
+  {
+    "id": "futebol",
+    "nome": "Futebol"
+  },
+  {
+    "id": "futevolei",
+    "nome": "Futevôlei"
+  },
+  {
+    "id": "beach-tennis",
+    "nome": "Beach tennis"
+  },
+  {
+    "id": "danca",
+    "nome": "Dança"
+  }
+]

@@ -53,3 +53,22 @@ test('navega para a próxima semana', async () => {
   expect(screen.getByTestId('dia-2026-12-25')).toHaveTextContent('Descanso');
   expect(screen.queryByRole('button', { current: 'date' })).not.toBeInTheDocument();
 });
+
+test('com rodízio, mostra em que semana do ciclo está', async () => {
+  const dados = dadosTeste();
+  dados.semana.ciclo = { inicio: '2026-12-14', semanas: [{}, { quinta: 'descanso' }] };
+  render(
+    <ProvedorDados dados={dados}>
+      <TelaSemana hoje="2026-12-16" />
+    </ProvedorDados>,
+  );
+  expect(screen.getByText('Semana 1 de 2 do ciclo')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Próxima semana' }));
+  expect(screen.getByText('Semana 2 de 2 do ciclo')).toBeInTheDocument();
+  expect(screen.getByTestId('dia-2026-12-24')).toHaveTextContent('Descanso');
+});
+
+test('sem rodízio, não mostra semana do ciclo', () => {
+  renderizar();
+  expect(screen.queryByText(/do ciclo/)).not.toBeInTheDocument();
+});

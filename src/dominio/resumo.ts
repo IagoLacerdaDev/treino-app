@@ -85,14 +85,13 @@ export function montarRegistros(
     const naoMarcados: string[] = [];
     for (const ex of exercicios) {
       const salvo = p.itens[chaveItem(item, ex.nome)];
+      const nome = salvo?.trocado && ex.alternativa ? ex.alternativa : ex.nome;
       if (salvo?.feito) {
         feitos.push(
-          salvo.cargaKg !== undefined
-            ? `${ex.nome} ${formatarNumeroBR(salvo.cargaKg)} kg`
-            : ex.nome,
+          salvo.cargaKg !== undefined ? `${nome} ${formatarNumeroBR(salvo.cargaKg)} kg` : nome,
         );
       } else {
-        naoMarcados.push(ex.nome);
+        naoMarcados.push(nome);
       }
     }
     let detalhes: string | undefined;

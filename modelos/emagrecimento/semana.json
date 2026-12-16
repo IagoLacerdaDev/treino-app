@@ -1,0 +1,40 @@
+{
+  "dias": {
+    "segunda": "A",
+    "terca": "corrida-base",
+    "quarta": "B",
+    "quinta": "corrida-intervalada",
+    "sexta": "A",
+    "sabado": "esporte",
+    "domingo": "descanso"
+  },
+  "ciclo": {
+    "inicio": "2027-01-04",
+    "semanas": [
+      {
+        "terca": "corrida-base",
+        "quinta": "corrida-base"
+      },
+      {
+        "segunda": "B",
+        "terca": "corrida-continua",
+        "quarta": "A",
+        "quinta": "corrida-intervalada",
+        "sexta": "B"
+      },
+      {
+        "terca": "corrida-continua",
+        "quinta": "corrida-intervalada",
+        "sabado": "corrida-longa"
+      },
+      {
+        "segunda": "B",
+        "terca": "bike",
+        "quarta": "A",
+        "quinta": "corrida-continua",
+        "sexta": "B"
+      }
+    ]
+  },
+  "excecoes": {}
+}

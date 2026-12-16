@@ -33,3 +33,16 @@ test('Como fazer mostra a ilustração do exercício carregada', async ({ page }
     /youtube\.com\/results\?search_query=Leg%20press/,
   );
 });
+
+test('troca pela alternativa, marca feito e o resumo do dia usa a alternativa', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const legPress = page.getByTestId('exercicio').nth(1);
+  await legPress.getByRole('button', { name: 'Trocar pela alternativa' }).click();
+  await legPress.getByRole('checkbox', { name: 'Feito: Agachamento no smith' }).check();
+  await page.reload();
+  await expect(legPress.getByText('No lugar de: Leg press')).toBeVisible();
+  await page.getByRole('link', { name: 'Terminar e registrar o dia' }).click();
+  await expect(page.getByText(/Agachamento no smith/).first()).toBeVisible();
+});

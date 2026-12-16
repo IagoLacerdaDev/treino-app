@@ -6,7 +6,11 @@ import { useArmazenado } from './local';
 const numero = z.number().finite().optional();
 
 export const progressoSchema = z.object({
-  itens: z.record(z.string(), z.object({ feito: z.boolean(), cargaKg: numero })),
+  itens: z.record(
+    z.string(),
+    // trocado: o exercício foi feito na versão "alternativa"
+    z.object({ feito: z.boolean(), cargaKg: numero, trocado: z.boolean().optional() }),
+  ),
   pesoKg: numero,
   alcoolDoses: numero,
   observacoes: z.string().optional(),

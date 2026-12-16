@@ -65,6 +65,16 @@ export const semanaSchema = z.object({
     >,
   ),
   excecoes: z.record(dataISO, refTreinoSchema).optional(),
+  /**
+   * Rodízio de semanas: a partir da semana de `inicio`, a semana 1 usa as trocas de
+   * semanas[0], a 2 as de semanas[1]... e depois recomeça. Dia sem troca usa `dias`.
+   */
+  ciclo: z
+    .object({
+      inicio: dataISO,
+      semanas: z.array(z.partialRecord(z.enum(DIAS_SEMANA), refTreinoSchema)).min(1),
+    })
+    .optional(),
 });
 
 export const registroSchema = z.object({

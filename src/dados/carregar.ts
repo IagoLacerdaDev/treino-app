@@ -165,6 +165,11 @@ export function carregarDados(brutos: Brutos, midia: Midia = SEM_MIDIA): Resulta
   for (const [dia, ref] of Object.entries(semana.dias)) conferirRef(ref, `dias.${dia}`);
   for (const [data, ref] of Object.entries(semana.excecoes ?? {}))
     conferirRef(ref, `excecoes.${data}`);
+  semana.ciclo?.semanas.forEach((s, i) => {
+    for (const [dia, ref] of Object.entries(s)) {
+      if (ref !== undefined) conferirRef(ref, `ciclo.semanas.${i}.${dia}`);
+    }
+  });
 
   const nomeOficial = new Map(
     [...atividades.map((a) => a.nome), NOME_DESCANSO].map((n) => [normalizar(n), n]),

@@ -67,6 +67,21 @@ describe('carregarDados', () => {
     );
   });
 
+  test('ciclo de semanas: valida os ids de cada semana e exige pelo menos uma', () => {
+    const semana = JSON.parse(brutos()['semana.json']);
+    semana.ciclo = { inicio: '2027-01-04', semanas: [{ quinta: 'corrida' }, { terca: 'Z' }] };
+    const r = carregarDados(brutos({ 'semana.json': JSON.stringify(semana) }));
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.erros).toContainEqual(
+      expect.objectContaining({ arquivo: 'semana.json', campo: 'ciclo.semanas.1.terca' }),
+    );
+
+    semana.ciclo.semanas = [];
+    const vazio = carregarDados(brutos({ 'semana.json': JSON.stringify(semana) }));
+    expect(vazio.ok).toBe(false);
+  });
+
   test('JSON quebrado cita o arquivo', () => {
     const r = carregarDados(brutos({ 'roteiros.json': '[{' }));
     expect(r.ok).toBe(false);

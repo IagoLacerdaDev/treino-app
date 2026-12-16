@@ -1,0 +1,107 @@
+[
+  {
+    "id": "corrida-base",
+    "titulo": "Corrida leve: trote e caminhada",
+    "atividade": "corrida",
+    "descricao": "Para construir a base: alternar trote e caminhada, sem ficar sem fôlego.",
+    "exercicios": [
+      {
+        "nome": "Caminhada para aquecer",
+        "seriesReps": "5 min"
+      },
+      {
+        "nome": "Trote leve alternado com caminhada",
+        "seriesReps": "6 x (2 min trotando + 1 min caminhando)",
+        "alternativa": "Bike: 6 x (2 min moderado + 1 min leve)",
+        "dicas": "Ritmo em que dá para conversar. Se faltar ar, caminhe mais."
+      },
+      {
+        "nome": "Caminhada para desacelerar",
+        "seriesReps": "5 min"
+      }
+    ]
+  },
+  {
+    "id": "corrida-continua",
+    "titulo": "Corrida contínua leve",
+    "atividade": "corrida",
+    "descricao": "Correr sem parar num ritmo confortável. Aumente uns 5 minutos por semana.",
+    "exercicios": [
+      {
+        "nome": "Caminhada rápida",
+        "seriesReps": "5 min"
+      },
+      {
+        "nome": "Corrida contínua leve",
+        "seriesReps": "20 a 30 min",
+        "alternativa": "Natação ou bike contínua, 30 a 40 min",
+        "dicas": "Ritmo de conversa. Pode caminhar 1 min se precisar."
+      },
+      {
+        "nome": "Alongamento de panturrilha e posterior de coxa",
+        "seriesReps": "5 min"
+      }
+    ]
+  },
+  {
+    "id": "corrida-intervalada",
+    "titulo": "Corrida intervalada",
+    "atividade": "corrida",
+    "descricao": "Tiros curtos e fortes com recuperação: gasta bastante em pouco tempo.",
+    "exercicios": [
+      {
+        "nome": "Trote leve",
+        "seriesReps": "8 min"
+      },
+      {
+        "nome": "Tiros",
+        "seriesReps": "8 x (1 min forte + 2 min trotando ou caminhando)",
+        "alternativa": "Bike: 8 x (1 min forte + 2 min leve)",
+        "dicas": "Forte = só dá para falar poucas palavras."
+      },
+      {
+        "nome": "Caminhada para desacelerar",
+        "seriesReps": "5 min"
+      }
+    ]
+  },
+  {
+    "id": "corrida-longa",
+    "titulo": "Corrida longa e leve",
+    "atividade": "corrida",
+    "descricao": "O mais longo da semana, bem devagar. O que conta é o tempo em movimento.",
+    "exercicios": [
+      {
+        "nome": "Corrida longa bem leve",
+        "seriesReps": "40 a 50 min",
+        "alternativa": "Pedal ou trilha de 60 a 90 min",
+        "dicas": "Pode intercalar caminhada. Velocidade não importa."
+      },
+      {
+        "nome": "Água durante",
+        "seriesReps": "500 ml"
+      }
+    ]
+  },
+  {
+    "id": "esporte-livre",
+    "titulo": "Esporte à escolha",
+    "atividade": "esporte",
+    "descricao": "Futebol, futevôlei, beach tennis, natação, dança... o que você gosta e manteria toda semana.",
+    "exercicios": [
+      {
+        "nome": "Aquecimento: trote e mobilidade",
+        "seriesReps": "5 a 10 min"
+      },
+      {
+        "nome": "Jogo ou prática",
+        "seriesReps": "45 a 60 min",
+        "alternativa": "Caminhada rápida de 60 min"
+      },
+      {
+        "nome": "Água durante",
+        "seriesReps": "150 a 250 ml a cada 15 min"
+      }
+    ]
+  }
+]

@@ -4,7 +4,7 @@ import { useDados } from '../../dados/contexto';
 import { hojeISO, inicioSemana, somarDias } from '../../dados/datas';
 import { formatarDataBR } from '../../dados/texto';
 import { rotuloData } from '../../dominio/formato';
-import { planoDoDia, rotuloCurto } from '../../dominio/plano';
+import { planoDoDia, rotuloCurto, semanaDoCiclo } from '../../dominio/plano';
 import { EscolherTreino } from './EscolherTreino';
 
 const SETA =
@@ -17,6 +17,7 @@ export function TelaSemana({ hoje = hojeISO() }: { hoje?: string }) {
   const [editando, setEditando] = useState<string | null>(null);
   const dias = Array.from({ length: 7 }, (_, i) => somarDias(inicio, i));
   const curto = (iso: string) => formatarDataBR(iso).slice(0, 5);
+  const ciclo = semanaDoCiclo(dados, inicio);
 
   return (
     <section className="space-y-4">
@@ -32,6 +33,11 @@ export function TelaSemana({ hoje = hojeISO() }: { hoje?: string }) {
         </button>
         <p className="text-center text-sm font-medium">
           {curto(dias[0]!)} a {curto(dias[6]!)}
+          {ciclo && (
+            <span className="block text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+              Semana {ciclo.numero} de {ciclo.total} do ciclo
+            </span>
+          )}
           {inicio !== inicioSemana(hoje) && (
             <button
               type="button"

@@ -36,7 +36,7 @@ export function TelaHoje({ data }: { data?: string }) {
   const marcar = (
     item: ItemPlano,
     nome: string,
-    mudanca: { feito?: boolean; cargaKg?: number | undefined },
+    mudanca: { feito?: boolean; cargaKg?: number | undefined; trocado?: boolean },
   ) =>
     atualizar((p) => {
       const chave = chaveItem(item, nome);
@@ -79,6 +79,8 @@ export function TelaHoje({ data }: { data?: string }) {
                     exercicio={ex}
                     feito={salvo?.feito ?? false}
                     cargaKg={salvo?.cargaKg}
+                    trocado={salvo?.trocado ?? false}
+                    onTrocar={(trocado) => marcar(item, ex.nome, { trocado })}
                     comCarga={temCarga(item)}
                     onFeito={(feito) => marcar(item, ex.nome, { feito })}
                     onCarga={(cargaKg) => marcar(item, ex.nome, { cargaKg })}

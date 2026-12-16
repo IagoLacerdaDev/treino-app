@@ -47,6 +47,15 @@ describe('montarRegistros', () => {
     });
   });
 
+  test('exercício trocado pela alternativa sai com o nome da alternativa', () => {
+    const item = planoDoDia(dados, '2026-12-14', {}).itens[0]!;
+    const [reg] = montarRegistros(dados, '2026-12-14', [item], {
+      itens: { [chaveItem(item, 'Leg press')]: { feito: true, cargaKg: 80, trocado: true } },
+    });
+    expect(reg!.detalhes).toContain(': Agachamento no smith 80 kg');
+    expect(reg!.observacoes).not.toContain('Agachamento no smith');
+  });
+
   test('dois treinos no dia viram dois registros e o peso vai só no primeiro', () => {
     const itens = planoDoDia(dados, '2026-12-14', { '2026-12-14': ['corrida', 'futevolei'] }).itens;
     const regs = montarRegistros(dados, '2026-12-14', itens, {
