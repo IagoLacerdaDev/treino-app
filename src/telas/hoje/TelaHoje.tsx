@@ -6,10 +6,12 @@ import {
 } from '../../armazenamento/progresso';
 import { BarraProgresso } from '../../componentes/BarraProgresso';
 import { CartaoExercicio } from '../../componentes/CartaoExercicio';
+import { Cronometro } from '../../componentes/Cronometro';
 import { useDados } from '../../dados/contexto';
 import { hojeISO } from '../../dados/datas';
 import { ATIVIDADE_FICHAS } from '../../dados/schemas';
 import { rotuloData } from '../../dominio/formato';
+import { useTelaAcesa } from '../../dominio/telaAcesa';
 import {
   exerciciosItem,
   idItem,
@@ -29,6 +31,7 @@ export function TelaHoje({ data }: { data?: string }) {
   const [progresso, atualizar] = useProgresso(iso);
   const { itens } = planoDoDia(dados, iso, excecoes);
   const { feitos, total } = contarProgresso(itens, progresso);
+  useTelaAcesa(total > 0 && feitos < total);
 
   const marcar = (
     item: ItemPlano,
@@ -93,6 +96,12 @@ export function TelaHoje({ data }: { data?: string }) {
       >
         Terminar e registrar o dia
       </a>
+      {total > 0 && (
+        <>
+          <div className="h-16" aria-hidden="true" />
+          <Cronometro />
+        </>
+      )}
     </section>
   );
 }
