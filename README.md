@@ -10,6 +10,8 @@ PWA pessoal, mobile first (com layout próprio para computador), para acompanhar
 
 Sem backend: os dados vêm de arquivos e o progresso do dia fica no `localStorage`. Funciona offline e pode ser adicionado à tela de início.
 
+**Primeira vez?** Siga o [passo a passo](COMO-USAR.md): da cópia privada ao app instalado no celular, começando pelo modelo de emagrecimento.
+
 ## Modelo pronto: emagrecimento
 
 [`modelos/emagrecimento/`](modelos/emagrecimento/) é um ponto de partida para quem quer emagrecer: musculação de corpo inteiro (fichas A e B) três vezes por semana, corrida duas vezes, um dia de esporte à escolha e um de descanso, num rodízio de 4 semanas:
