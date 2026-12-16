@@ -5,12 +5,18 @@ import { ErroDados } from './componentes/ErroDados';
 import { carregarDados, type Brutos } from './dados/carregar';
 import { ProvedorDados } from './dados/contexto';
 import { useRota, type Rota } from './rotas';
+import { TelaFichas } from './telas/fichas/TelaFichas';
 import { TelaHoje } from './telas/hoje/TelaHoje';
+import { TelaSemana } from './telas/semana/TelaSemana';
 
 function Tela({ rota }: { rota: Rota }) {
   switch (rota) {
     case 'hoje':
       return <TelaHoje />;
+    case 'semana':
+      return <TelaSemana />;
+    case 'fichas':
+      return <TelaFichas />;
     default:
       return <h1 className="text-2xl font-bold">Em breve</h1>;
   }
