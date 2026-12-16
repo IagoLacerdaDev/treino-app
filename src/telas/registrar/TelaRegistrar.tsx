@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { useExcecoes, useProgresso, type ProgressoDia } from '../../armazenamento/progresso';
 import { CampoNumero } from '../../componentes/CampoNumero';
 import { useDados } from '../../dados/contexto';
-import { hojeISO } from '../../dados/datas';
+import { hojeISO, somarDias } from '../../dados/datas';
 import { rotuloData } from '../../dominio/formato';
 import { planoDoDia } from '../../dominio/plano';
 import { montarRegistros, paraCsv, paraTexto, paraTsv } from '../../dominio/resumo';
@@ -36,7 +36,9 @@ function baixar(nome: string, conteudo: string) {
 const BOTAO = 'flex min-h-12 w-full items-center justify-center rounded-xl px-4 font-semibold';
 
 export function TelaRegistrar({ data }: { data?: string }) {
-  const iso = data ?? hojeISO();
+  const hoje = data ?? hojeISO();
+  const [diaEscolhido, setDiaEscolhido] = useState<'hoje' | 'ontem'>('hoje');
+  const iso = diaEscolhido === 'ontem' ? somarDias(hoje, -1) : hoje;
   const dados = useDados();
   const [excecoes] = useExcecoes();
   const [progresso, atualizar] = useProgresso(iso);
@@ -62,7 +64,21 @@ export function TelaRegistrar({ data }: { data?: string }) {
         <h1 className="text-2xl font-bold">Registrar o dia</h1>
       </header>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div role="group" aria-label="Dia do registro" className="grid grid-cols-2 gap-2">
+        {(['hoje', 'ontem'] as const).map((d) => (
+          <button
+            key={d}
+            type="button"
+            aria-pressed={diaEscolhido === d}
+            onClick={() => setDiaEscolhido(d)}
+            className="min-h-11 rounded-xl border border-zinc-300 font-semibold aria-pressed:border-emerald-600 aria-pressed:bg-emerald-50 aria-pressed:text-emerald-800 dark:border-zinc-700 dark:aria-pressed:border-emerald-500 dark:aria-pressed:bg-emerald-950 dark:aria-pressed:text-emerald-200"
+          >
+            {d === 'hoje' ? 'Hoje' : 'Ontem'}
+          </button>
+        ))}
+      </div>
+
+      <div key={iso} className="grid grid-cols-2 gap-3">
         <CampoNumero rotulo="Peso (kg)" valor={progresso.pesoKg} onMudar={mudar('pesoKg')} />
         <CampoNumero
           rotulo="Álcool (doses)"

@@ -116,6 +116,31 @@ describe('carregarDados', () => {
     expect(r.erros[0]).toMatchObject({ arquivo: 'historico.csv', linha: 2, campo: 'Atividade' });
   });
 
+  test('usa o nome oficial da atividade mesmo se o CSV vier sem acento', () => {
+    const r = carregarDados(
+      brutos({
+        'historico.csv':
+          'Data;Atividade\n01/12/2026;musculacao\n02/12/2026;FUTEVOLEI\n03/12/2026;descanso',
+      }),
+    );
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.dados.historico.map((h) => h.atividade)).toEqual([
+      'Musculação',
+      'Futevôlei',
+      'Descanso',
+    ]);
+  });
+
+  test('exercício repetido num roteiro vira erro', () => {
+    const roteiros = JSON.parse(brutos()['roteiros.json']);
+    roteiros[1].exercicios.push({ nome: 'Agachamento', seriesReps: '1 x 1' });
+    const r = carregarDados(brutos({ 'roteiros.json': JSON.stringify(roteiros) }));
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.erros[0]).toMatchObject({ arquivo: 'roteiros.json', campo: '1.exercicios' });
+  });
+
   test('roteiro de atividade inexistente', () => {
     const roteiros = JSON.parse(brutos()['roteiros.json']);
     roteiros[0].atividade = 'natacao';

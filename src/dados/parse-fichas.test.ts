@@ -94,6 +94,15 @@ describe('parseFichas', () => {
     expect(erros.map((e) => e.linha)).toEqual([1, 8]);
   });
 
+  test('exercício com nome repetido na mesma ficha vira erro', () => {
+    const csv = ['Ficha A: x', CAB, 'Esteira;10 min', 'Leg press;2 x 12', 'Esteira;10 min'].join(
+      '\n',
+    );
+    expect(parseFichas(csv).erros).toEqual([
+      expect.objectContaining({ arquivo: 'fichas.csv', linha: 5, campo: 'Exercício' }),
+    ]);
+  });
+
   test('linha fora de ficha vira erro', () => {
     expect(parseFichas('Leg press;2 x 12').erros).toHaveLength(1);
   });

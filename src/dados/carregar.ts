@@ -104,6 +104,15 @@ export function carregarDados(brutos: Brutos): ResultadoCarga {
     }
   });
   roteiros.forEach((r, i) => {
+    const nomes = r.exercicios.map((e) => e.nome);
+    const repetido = nomes.find((n, j) => nomes.indexOf(n) !== j);
+    if (repetido) {
+      erros.push({
+        arquivo: 'roteiros.json',
+        campo: `${i}.exercicios`,
+        mensagem: `"${repetido}" aparece duas vezes no roteiro ${r.id}.`,
+      });
+    }
     if (!idsAtividade.has(r.atividade)) {
       erros.push({
         arquivo: 'roteiros.json',
@@ -128,9 +137,14 @@ export function carregarDados(brutos: Brutos): ResultadoCarga {
   for (const [data, ref] of Object.entries(semana.excecoes ?? {}))
     conferirRef(ref, `excecoes.${data}`);
 
-  const nomes = new Set([...atividades.map((a) => normalizar(a.nome)), normalizar(NOME_DESCANSO)]);
+  const nomeOficial = new Map(
+    [...atividades.map((a) => a.nome), NOME_DESCANSO].map((n) => [normalizar(n), n]),
+  );
   for (const r of registros) {
-    if (!nomes.has(normalizar(r.atividade))) {
+    const oficial = nomeOficial.get(normalizar(r.atividade));
+    if (oficial) {
+      r.atividade = oficial;
+    } else {
       erros.push({
         arquivo: 'historico.csv',
         linha: r.linha,

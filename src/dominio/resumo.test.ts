@@ -59,6 +59,24 @@ describe('montarRegistros', () => {
     expect(regs[1]?.duracaoMin).toBeUndefined();
   });
 
+  test('duração e distância vão para o treino que não é ficha', () => {
+    const itens = planoDoDia(dados, '2026-12-14', { '2026-12-14': ['A', 'corrida'] }).itens;
+    const regs = montarRegistros(dados, '2026-12-14', itens, {
+      itens: {},
+      pesoKg: 90,
+      duracaoMin: 40,
+      distanciaKm: 5,
+    });
+    expect(regs[0]).toMatchObject({ atividade: 'Musculação', pesoKg: 90 });
+    expect(regs[0]?.distanciaKm).toBeUndefined();
+    expect(regs[1]).toMatchObject({
+      atividade: 'Corrida',
+      duracaoMin: 40,
+      distanciaKm: 5,
+      paceMinKm: '8:00',
+    });
+  });
+
   test('descanso', () => {
     const itens = planoDoDia(dados, '2026-12-20', {}).itens;
     expect(montarRegistros(dados, '2026-12-20', itens, { itens: {}, alcoolDoses: 2 })).toEqual([

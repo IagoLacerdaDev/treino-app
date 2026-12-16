@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import { expect, test } from 'vitest';
 import brutos from 'virtual:dados';
 import { carregarDados } from './carregar';

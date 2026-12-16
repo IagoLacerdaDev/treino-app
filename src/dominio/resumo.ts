@@ -37,6 +37,10 @@ export function montarRegistros(
   itens: ItemPlano[],
   p: ProgressoDia,
 ): RegistroHistorico[] {
+  const alvoMedidas = Math.max(
+    0,
+    itens.findIndex((it) => it.tipo === 'roteiro' || it.tipo === 'atividade'),
+  );
   return itens.map((item, i) => {
     const primeiro = i === 0;
     const exercicios = exerciciosItem(item);
@@ -65,8 +69,8 @@ export function montarRegistros(
         ? `Não marcados: ${naoMarcados.join(', ')}`
         : undefined,
     );
-    const duracaoMin = primeiro ? p.duracaoMin : undefined;
-    const distanciaKm = primeiro ? p.distanciaKm : undefined;
+    const duracaoMin = i === alvoMedidas ? p.duracaoMin : undefined;
+    const distanciaKm = i === alvoMedidas ? p.distanciaKm : undefined;
     const registro: RegistroHistorico = { data: iso, atividade: nomeAtividade(dados, item) };
     if (detalhes) registro.detalhes = detalhes;
     if (duracaoMin !== undefined) registro.duracaoMin = duracaoMin;

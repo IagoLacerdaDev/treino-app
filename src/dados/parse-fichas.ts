@@ -117,6 +117,15 @@ export function parseFichas(texto: string): { fichas: Ficha[]; erros: ErroDados[
       ...(alternativa ? { alternativa } : {}),
       ...(dicas ? { dicas } : {}),
     };
+    if (atual.ficha.exercicios.some((e) => e.nome === nome)) {
+      erros.push({
+        arquivo: ARQUIVO,
+        linha: numero,
+        campo: 'Exercício',
+        mensagem: `"${nome}" aparece duas vezes na ficha ${atual.ficha.id}. Use nomes diferentes (ex.: "${nome} (final)").`,
+      });
+      return;
+    }
     atual.ficha.exercicios.push(exercicio);
   });
   fechar();

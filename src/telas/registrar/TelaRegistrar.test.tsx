@@ -22,3 +22,17 @@ test('preencher peso e doses atualiza o resumo e copiar envia o texto', async ()
   expect(escrever).toHaveBeenCalledWith(expect.stringContaining('14/12/2026'));
   expect(await screen.findByText('Copiado')).toBeInTheDocument();
 });
+
+test('permite registrar o dia anterior', async () => {
+  const usuario = userEvent.setup();
+  localStorage.setItem('treino:v1:dia:2026-12-13', JSON.stringify({ itens: {}, pesoKg: 90 }));
+  render(
+    <ProvedorDados dados={dadosTeste()}>
+      <TelaRegistrar data="2026-12-14" />
+    </ProvedorDados>,
+  );
+  await usuario.click(screen.getByRole('button', { name: 'Ontem' }));
+  expect(screen.getByRole('button', { name: 'Ontem' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByTestId('resumo-texto')).toHaveTextContent('Treino de 13/12/2026');
+  expect(screen.getByLabelText('Peso (kg)')).toHaveValue('90');
+});
