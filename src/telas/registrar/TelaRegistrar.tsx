@@ -59,7 +59,7 @@ export function TelaRegistrar({ data }: { data?: string }) {
   };
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-4 lg:max-w-2xl">
       <header>
         <p className="text-sm font-medium text-zinc-600 dark:text-zinc-400">{rotuloData(iso)}</p>
         <h1 className="text-2xl font-bold">Registrar o dia</h1>

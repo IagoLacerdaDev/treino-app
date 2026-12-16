@@ -5,9 +5,9 @@ export function Cronometro() {
   return (
     <section
       aria-label="Cronômetro de descanso"
-      className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 border-t border-zinc-200 bg-white/95 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95"
+      className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 lg:bottom-0 lg:left-56 border-t border-zinc-200 bg-white/95 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95"
     >
-      <div className="mx-auto flex max-w-xl items-center gap-2 px-4 py-2">
+      <div className="mx-auto flex max-w-xl items-center gap-2 px-4 py-2 lg:max-w-3xl">
         <span
           role="timer"
           aria-live={terminou ? 'assertive' : 'off'}

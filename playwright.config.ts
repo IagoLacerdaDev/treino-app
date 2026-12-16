@@ -21,6 +21,10 @@ export default defineConfig({
         viewport: { width: 360, height: 780 },
       },
     },
+    {
+      name: 'desktop',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
+    },
   ],
   webServer: {
     command: 'pnpm build && pnpm preview --port 4173 --strictPort',

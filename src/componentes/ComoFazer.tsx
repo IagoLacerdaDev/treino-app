@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useDados } from '../dados/contexto';
 import type { Exercicio } from '../dados/schemas';
 
@@ -44,9 +44,16 @@ type Props = {
   comDicas?: boolean;
 };
 
-/** "Como fazer": dicas, ilustração (se houver) e link para vídeo. */
+const LINK =
+  'inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-sky-700 hover:bg-sky-50 dark:text-sky-400 dark:hover:bg-sky-950';
+
+/**
+ * "Como fazer": botão com a miniatura da ilustração e link de vídeo, sempre à vista.
+ * O botão abre as dicas e a ilustração animada.
+ */
 export function ComoFazer({ exercicio, comDicas = true }: Props) {
   const { midia } = useDados();
+  const idPainel = useId();
   const [aberto, setAberto] = useState(false);
   const arquivos = (exercicio.imagens ?? []).filter((a) => a in midia.urls);
   const urls = arquivos.map((a) => midia.urls[a]!);
@@ -54,11 +61,36 @@ export function ComoFazer({ exercicio, comDicas = true }: Props) {
   const busca = encodeURIComponent(`${exercicio.nome} como fazer`);
 
   return (
-    <details className="w-full" onToggle={(e) => setAberto(e.currentTarget.open)}>
-      <summary className="inline-flex min-h-11 min-w-11 cursor-pointer items-center pr-3 text-sm font-medium text-sky-700 dark:text-sky-400">
-        {comDicas ? 'Como fazer' : 'Ver execução'}
-      </summary>
-      <div className="space-y-2 pb-1">
+    <div className="w-full">
+      <div className="-ml-2 flex flex-wrap items-center gap-1">
+        <button
+          type="button"
+          aria-expanded={aberto}
+          aria-controls={idPainel}
+          onClick={() => setAberto((a) => !a)}
+          className={LINK}
+        >
+          {urls[0] && (
+            <img
+              src={urls[0]}
+              alt=""
+              className="h-9 w-12 rounded border border-zinc-200 bg-white object-contain dark:border-zinc-700"
+            />
+          )}
+          {comDicas ? 'Como fazer' : 'Ver execução'}
+          <span aria-hidden="true">{aberto ? '▴' : '▾'}</span>
+        </button>
+        <a
+          href={`https://www.youtube.com/results?search_query=${busca}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={LINK}
+        >
+          <span aria-hidden="true">▶</span> Vídeo
+          <span className="sr-only"> no YouTube (abre em outra aba)</span>
+        </a>
+      </div>
+      <div id={idPainel} hidden={!aberto} className="space-y-2 pb-1 pt-1">
         {comDicas && exercicio.dicas && (
           <p className="text-sm text-zinc-700 dark:text-zinc-300">{exercicio.dicas}</p>
         )}
@@ -72,15 +104,7 @@ export function ComoFazer({ exercicio, comDicas = true }: Props) {
             )}
           </figure>
         )}
-        <a
-          href={`https://www.youtube.com/results?search_query=${busca}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center text-sm font-medium text-sky-700 underline dark:text-sky-400"
-        >
-          Ver vídeo no YouTube<span className="sr-only"> (abre em outra aba)</span>
-        </a>
       </div>
-    </details>
+    </div>
   );
 }

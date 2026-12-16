@@ -45,7 +45,7 @@ export function TelaHistorico() {
         <p>Nenhum registro ainda. Os registros vêm do arquivo historico.csv.</p>
       ) : (
         <>
-          <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
             <Indicador rotulo="Peso inicial" valor={kg(r.pesoInicial)} />
             <Indicador rotulo="Peso atual" valor={kg(r.pesoAtual)} />
             <Indicador rotulo="Variação" valor={variacao} />
@@ -54,7 +54,7 @@ export function TelaHistorico() {
           </dl>
           <Graficos />
           <h2 className="pt-2 text-lg font-bold">Registros</h2>
-          <ol className="space-y-2">
+          <ol className="space-y-2 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
             {lista.map((h, i) => (
               <li
                 key={`${h.data}-${h.linha ?? i}`}

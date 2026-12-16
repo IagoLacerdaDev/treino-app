@@ -12,20 +12,23 @@ export function BarraInferior({ atual }: { atual: Rota }) {
   return (
     <nav
       aria-label="Navegação principal"
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-zinc-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95"
+      className="fixed inset-x-0 bottom-0 z-10 border-t border-zinc-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:inset-y-0 lg:right-auto lg:w-56 lg:border-t-0 lg:border-r lg:pb-0 dark:border-zinc-800 dark:bg-zinc-950/95"
     >
-      <ul className="mx-auto flex max-w-xl">
+      <p className="hidden px-6 pt-6 pb-4 text-xl font-bold text-emerald-700 lg:block dark:text-emerald-400">
+        Treino
+      </p>
+      <ul className="mx-auto flex max-w-xl lg:max-w-none lg:flex-col lg:gap-1 lg:px-3">
         {ITENS.map(({ rota, rotulo, icone }) => {
           const ativo = rota === atual;
           return (
-            <li key={rota} className="flex-1">
+            <li key={rota} className="flex-1 lg:flex-none">
               <a
                 href={linkRota(rota)}
                 aria-current={ativo ? 'page' : undefined}
-                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium ${
+                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:text-base ${
                   ativo
-                    ? 'text-emerald-700 dark:text-emerald-400'
-                    : 'text-zinc-600 dark:text-zinc-400'
+                    ? 'text-emerald-700 lg:bg-emerald-50 dark:text-emerald-400 lg:dark:bg-emerald-950'
+                    : 'text-zinc-600 lg:hover:bg-zinc-100 dark:text-zinc-400 lg:dark:hover:bg-zinc-900'
                 }`}
               >
                 <svg

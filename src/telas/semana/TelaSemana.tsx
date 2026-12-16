@@ -51,7 +51,7 @@ export function TelaSemana({ hoje = hojeISO() }: { hoje?: string }) {
           ›
         </button>
       </div>
-      <ul className="space-y-2">
+      <ul className="space-y-2 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
         {dias.map((iso) => {
           const plano = planoDoDia(dados, iso, excecoes);
           const ehHoje = iso === hoje;

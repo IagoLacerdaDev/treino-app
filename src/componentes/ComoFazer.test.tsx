@@ -79,3 +79,23 @@ test('sem as dicas (tela Fichas): rótulo "Ver execução" e as dicas não se re
   expect(screen.queryByText(/Descer até uns 90 graus/)).not.toBeInTheDocument();
   expect(screen.getByRole('img', { name: /Leg press, posição 1/ })).toBeVisible();
 });
+
+test('sem abrir: miniatura da ilustração e botão de vídeo já aparecem', () => {
+  renderizar(exercicio('Leg press'));
+  const botao = screen.getByRole('button', { name: /Como fazer/ });
+  expect(botao).toHaveAttribute('aria-expanded', 'false');
+  const miniatura = botao.querySelector('img');
+  expect(miniatura).toHaveAttribute('src', '/imagens/leg-press-1.svg');
+  expect(screen.getByRole('link', { name: /vídeo/i })).toBeVisible();
+});
+
+test('o botão Como fazer abre e fecha o painel', async () => {
+  renderizar(exercicio('Leg press'));
+  const botao = screen.getByRole('button', { name: /Como fazer/ });
+  await userEvent.click(botao);
+  expect(botao).toHaveAttribute('aria-expanded', 'true');
+  expect(screen.getByText(/Descer até uns 90 graus/)).toBeVisible();
+  await userEvent.click(botao);
+  expect(botao).toHaveAttribute('aria-expanded', 'false');
+  expect(screen.getByText(/Descer até uns 90 graus/)).not.toBeVisible();
+});

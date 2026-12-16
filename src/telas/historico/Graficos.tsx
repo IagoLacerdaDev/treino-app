@@ -130,7 +130,7 @@ export function Graficos() {
   const semDoses = semanas.filter((s) => s.doses === null).map((s) => curta(s.semana));
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
       <Cartao titulo="Peso (kg)">
         <Line
           aria-label="Gráfico de peso ao longo do tempo"

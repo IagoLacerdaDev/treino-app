@@ -70,7 +70,7 @@ export function TelaHoje({ data }: { data?: string }) {
             </p>
           )}
           {exerciciosItem(item).length > 0 && (
-            <ul className="space-y-3">
+            <ul className="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0">
               {exerciciosItem(item).map((ex) => {
                 const salvo = progresso.itens[chaveItem(item, ex.nome)];
                 return (
@@ -92,7 +92,7 @@ export function TelaHoje({ data }: { data?: string }) {
 
       <a
         href={linkRota('registrar')}
-        className="flex min-h-12 items-center justify-center rounded-xl bg-emerald-700 px-4 font-semibold text-white active:bg-emerald-800"
+        className="flex min-h-12 items-center justify-center rounded-xl bg-emerald-700 px-4 font-semibold text-white active:bg-emerald-800 lg:max-w-sm"
       >
         Terminar e registrar o dia
       </a>

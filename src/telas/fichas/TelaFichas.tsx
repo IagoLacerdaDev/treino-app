@@ -45,7 +45,7 @@ export function TelaFichas() {
   return (
     <section className="space-y-4">
       <h1 className="text-2xl font-bold">Fichas</h1>
-      <div className="space-y-3">
+      <div className="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
         {fichas.map((f) => (
           <Bloco
             key={f.id}
@@ -58,7 +58,7 @@ export function TelaFichas() {
       {roteiros.length > 0 && (
         <>
           <h2 className="pt-2 text-lg font-bold">Roteiros</h2>
-          <div className="space-y-3">
+          <div className="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
             {roteiros.map((r) => (
               <Bloco
                 key={r.id}

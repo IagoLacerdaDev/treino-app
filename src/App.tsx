@@ -40,8 +40,10 @@ export default function App({
   if (!resultado.ok) return <ErroDados erros={resultado.erros} />;
   return (
     <ProvedorDados dados={resultado.dados}>
-      <main className="mx-auto min-h-dvh max-w-xl px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-28">
-        <Tela rota={rota} hoje={hoje} />
+      <main className="mx-auto min-h-dvh max-w-xl px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-28 lg:ml-56 lg:max-w-none lg:px-10 lg:pt-8 lg:pb-24">
+        <div className="lg:mx-auto lg:max-w-6xl">
+          <Tela rota={rota} hoje={hoje} />
+        </div>
       </main>
       <BarraInferior atual={rota} />
     </ProvedorDados>
