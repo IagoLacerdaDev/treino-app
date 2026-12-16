@@ -6,6 +6,7 @@ import { carregarDados, type Brutos } from './dados/carregar';
 import { ProvedorDados } from './dados/contexto';
 import { useRota, type Rota } from './rotas';
 import { TelaFichas } from './telas/fichas/TelaFichas';
+import { TelaHistorico } from './telas/historico/TelaHistorico';
 import { TelaHoje } from './telas/hoje/TelaHoje';
 import { TelaSemana } from './telas/semana/TelaSemana';
 
@@ -17,6 +18,8 @@ function Tela({ rota }: { rota: Rota }) {
       return <TelaSemana />;
     case 'fichas':
       return <TelaFichas />;
+    case 'historico':
+      return <TelaHistorico />;
     default:
       return <h1 className="text-2xl font-bold">Em breve</h1>;
   }
