@@ -79,7 +79,7 @@ export function CartaoExercicio({
         )}
         {exercicio.dicas && (
           <details className="w-full">
-            <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-sky-700 dark:text-sky-400">
+            <summary className="inline-flex min-h-11 min-w-11 cursor-pointer items-center pr-3 text-sm font-medium text-sky-700 dark:text-sky-400">
               Dicas
             </summary>
             <p className="pb-1 text-sm text-zinc-700 dark:text-zinc-300">{exercicio.dicas}</p>

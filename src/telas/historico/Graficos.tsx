@@ -217,7 +217,11 @@ export function Graficos() {
       </Cartao>
       <Cartao
         titulo="Doses de álcool por semana"
-        nota={semDoses.length > 0 ? `Sem dado nas semanas de ${semDoses.join(', ')}.` : undefined}
+        nota={
+          semDoses.length === 0
+            ? undefined
+            : `Sem dado ${semDoses.length === 1 ? 'na semana' : 'nas semanas'} de ${semDoses.join(', ')}.`
+        }
       >
         <Bar
           aria-label="Gráfico de doses de álcool por semana"
