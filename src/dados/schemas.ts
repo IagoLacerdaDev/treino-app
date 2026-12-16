@@ -1,6 +1,7 @@
 import { z } from 'zod';
+import { pt } from 'zod/locales';
 
-z.config(z.locales.pt());
+z.config(pt());
 
 export const DIAS_SEMANA = [
   'segunda',

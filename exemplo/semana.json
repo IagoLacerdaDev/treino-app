@@ -1,0 +1,14 @@
+{
+  "dias": {
+    "segunda": "A",
+    "terca": "futevolei",
+    "quarta": "B",
+    "quinta": "corrida-intervalada",
+    "sexta": "C",
+    "sabado": "futebol",
+    "domingo": "descanso"
+  },
+  "excecoes": {
+    "2026-12-25": "descanso"
+  }
+}

@@ -1,0 +1,9 @@
+[
+  { "id": "musculacao", "nome": "Musculação" },
+  { "id": "corrida", "nome": "Corrida" },
+  { "id": "futebol", "nome": "Futebol", "rotulo": "Baba" },
+  { "id": "futevolei", "nome": "Futevôlei", "roteiro": "aquecimento-futevolei" },
+  { "id": "caminhada", "nome": "Caminhada" },
+  { "id": "danca", "nome": "Dança" },
+  { "id": "corda", "nome": "Corda" }
+]

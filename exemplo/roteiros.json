@@ -1,0 +1,43 @@
+[
+  {
+    "id": "aquecimento-futevolei",
+    "titulo": "Futevôlei: aquecimento e hidratação",
+    "atividade": "futevolei",
+    "descricao": "Aquecer antes de entrar na areia e manter a hidratação durante o jogo.",
+    "exercicios": [
+      {
+        "nome": "Trote leve na areia",
+        "seriesReps": "5 min",
+        "dicas": "Só para subir a temperatura do corpo"
+      },
+      { "nome": "Balanço de perna para a frente e para os lados", "seriesReps": "10 de cada lado" },
+      {
+        "nome": "Afundo lateral",
+        "seriesReps": "8 de cada lado",
+        "alternativa": "Agachamento livre"
+      },
+      {
+        "nome": "Água antes do jogo",
+        "seriesReps": "500 ml",
+        "dicas": "Uns 30 minutos antes de começar"
+      },
+      { "nome": "Água a cada intervalo", "seriesReps": "150 a 250 ml", "dicas": "Mesmo sem sede" }
+    ]
+  },
+  {
+    "id": "corrida-intervalada",
+    "titulo": "Corrida intervalada na esteira",
+    "atividade": "corrida",
+    "exercicios": [
+      { "nome": "Aquecimento caminhando", "seriesReps": "5 min" },
+      {
+        "nome": "Trote + caminhada rápida",
+        "seriesReps": "8 x (1:30 + 2:00)",
+        "alternativa": "Ao ar livre, em terreno plano",
+        "dicas": "Trote em ritmo de conversa"
+      },
+      { "nome": "Desaquecimento caminhando", "seriesReps": "5 min" },
+      { "nome": "Prancha", "seriesReps": "3 x 40 s", "alternativa": "Com os joelhos apoiados" }
+    ]
+  }
+]
