@@ -106,4 +106,20 @@ describe('parseFichas', () => {
   test('linha fora de ficha vira erro', () => {
     expect(parseFichas('Leg press;2 x 12').erros).toHaveLength(1);
   });
+  test('coluna Imagem: um ou mais arquivos separados por vírgula', () => {
+    const csv = [
+      'Ficha A: pernas;;;;',
+      'Exercício;Séries x repetições;Alternativa;Dicas de execução;Imagem',
+      'Leg press;2 x 12;;;leg-press-1.svg, leg-press-2.svg',
+      'Prancha;3 x 45 s;;;',
+      'Equilíbrio;3 x 30 s;;;meu-video.gif',
+    ].join('\n');
+    const { fichas, erros } = parseFichas(csv);
+    expect(erros).toEqual([]);
+    expect(fichas[0]!.exercicios).toEqual([
+      { nome: 'Leg press', seriesReps: '2 x 12', imagens: ['leg-press-1.svg', 'leg-press-2.svg'] },
+      { nome: 'Prancha', seriesReps: '3 x 45 s' },
+      { nome: 'Equilíbrio', seriesReps: '3 x 30 s', imagens: ['meu-video.gif'] },
+    ]);
+  });
 });

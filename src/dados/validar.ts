@@ -1,4 +1,4 @@
-import { carregarDados, type Brutos } from './carregar';
+import { carregarDados, type Brutos, type Midia } from './carregar';
 import type { ErroDados } from './erros';
 
 /** "historico.csv, linha 7, campo “Data”: Data inválida: ..." */
@@ -9,7 +9,7 @@ export function descreverErro(e: ErroDados): string {
 }
 
 /** Valida os arquivos de dados como o app faria; devolve uma mensagem por problema. */
-export function validarBrutos(brutos: Record<string, string>): string[] {
-  const r = carregarDados(brutos as Brutos);
+export function validarBrutos(brutos: Record<string, string>, midia?: Midia): string[] {
+  const r = carregarDados(brutos as Brutos, midia);
   return r.ok ? [] : r.erros.map(descreverErro);
 }

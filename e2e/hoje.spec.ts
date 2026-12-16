@@ -18,3 +18,18 @@ test('marca exercícios, preenche carga e mantém tudo depois de recarregar', as
   await expect(cartoes.nth(1).getByLabel('Carga (kg)')).toHaveValue('40');
   await expect(page.getByTestId('progresso-texto')).toHaveText(`2/${total}`);
 });
+
+test('Como fazer mostra a ilustração do exercício carregada', async ({ page }) => {
+  await page.goto('/');
+  const legPress = page.getByTestId('exercicio').nth(1);
+  await legPress.getByText('Como fazer').click();
+  const img = legPress.getByRole('img', { name: /Leg press, posição/ });
+  await expect(img).toBeVisible();
+  await expect
+    .poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth))
+    .toBeGreaterThan(0);
+  await expect(legPress.getByRole('link', { name: /vídeo/i })).toHaveAttribute(
+    'href',
+    /youtube\.com\/results\?search_query=Leg%20press/,
+  );
+});

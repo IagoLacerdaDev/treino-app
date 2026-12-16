@@ -19,12 +19,17 @@ import {
 
 export type Brutos = Record<NomeArquivo, string>;
 
+/** Imagens da pasta imagens/ dos dados: arquivo -> URL publicada, e crédito por arquivo. */
+export type Midia = { urls: Record<string, string>; creditos: Record<string, string> };
+const SEM_MIDIA: Midia = { urls: {}, creditos: {} };
+
 export type Dados = {
   fichas: Ficha[];
   roteiros: Roteiro[];
   atividades: Atividade[];
   semana: Semana;
   historico: RegistroHistorico[];
+  midia: Midia;
 };
 
 export type ResultadoCarga = { ok: true; dados: Dados } | { ok: false; erros: ErroDados[] };
@@ -54,7 +59,7 @@ function lerJson<T>(
 
 const lista = (ref: RefTreino) => (Array.isArray(ref) ? ref : [ref]);
 
-export function carregarDados(brutos: Brutos): ResultadoCarga {
+export function carregarDados(brutos: Brutos, midia: Midia = SEM_MIDIA): ResultadoCarga {
   const erros: ErroDados[] = [];
   const { fichas, erros: errosFichas } = parseFichas(brutos['fichas.csv']);
   const { registros, erros: errosHist } = parseHistorico(brutos['historico.csv']);
@@ -122,6 +127,30 @@ export function carregarDados(brutos: Brutos): ResultadoCarga {
     }
   });
 
+  const faltando = (imagens: string[] = []) => imagens.filter((a) => !(a in midia.urls));
+  for (const f of fichas) {
+    for (const ex of f.exercicios) {
+      for (const a of faltando(ex.imagens)) {
+        erros.push({
+          arquivo: 'fichas.csv',
+          campo: 'Imagem',
+          mensagem: `Ficha ${f.id}, "${ex.nome}": a imagem "${a}" não está na pasta imagens.`,
+        });
+      }
+    }
+  }
+  roteiros.forEach((r, i) =>
+    r.exercicios.forEach((ex, j) => {
+      for (const a of faltando(ex.imagens)) {
+        erros.push({
+          arquivo: 'roteiros.json',
+          campo: `${i}.exercicios.${j}.imagens`,
+          mensagem: `A imagem "${a}" não está na pasta imagens.`,
+        });
+      }
+    }),
+  );
+
   const conferirRef = (ref: RefTreino, campo: string) => {
     for (const id of lista(ref)) {
       if (id !== DESCANSO && !vistos.has(id)) {
@@ -155,5 +184,8 @@ export function carregarDados(brutos: Brutos): ResultadoCarga {
   }
 
   if (erros.length > 0) return { ok: false, erros };
-  return { ok: true, dados: { fichas, roteiros, atividades, semana, historico: registros } };
+  return {
+    ok: true,
+    dados: { fichas, roteiros, atividades, semana, historico: registros, midia },
+  };
 }

@@ -1,8 +1,8 @@
-import brutos from 'virtual:dados';
+import brutos, { midia as midiaDados } from 'virtual:dados';
 import { useMemo } from 'react';
 import { BarraInferior } from './componentes/BarraInferior';
 import { ErroDados } from './componentes/ErroDados';
-import { carregarDados, type Brutos } from './dados/carregar';
+import { carregarDados, type Brutos, type Midia } from './dados/carregar';
 import { ProvedorDados } from './dados/contexto';
 import { useHoje } from './dados/useHoje';
 import { useRota, type Rota } from './rotas';
@@ -27,8 +27,14 @@ function Tela({ rota, hoje }: { rota: Rota; hoje: string }) {
   }
 }
 
-export default function App({ dados = brutos }: { dados?: Brutos }) {
-  const resultado = useMemo(() => carregarDados(dados), [dados]);
+export default function App({
+  dados = brutos,
+  midia = midiaDados,
+}: {
+  dados?: Brutos;
+  midia?: Midia;
+}) {
+  const resultado = useMemo(() => carregarDados(dados, midia), [dados, midia]);
   const rota = useRota();
   const hoje = useHoje();
   if (!resultado.ok) return <ErroDados erros={resultado.erros} />;

@@ -5,7 +5,13 @@ import type { Exercicio, Ficha } from './schemas';
 const TITULO = /^Ficha\s+(\S+?)\s*(?:\(([^)]+)\))?\s*:\s*(.+)$/i;
 const ARQUIVO = 'fichas.csv' as const;
 
-type Colunas = { nome: number; series: number; alternativa: number; dicas: number };
+type Colunas = {
+  nome: number;
+  series: number;
+  alternativa: number;
+  dicas: number;
+  imagem: number;
+};
 
 function lerCabecalho(celulas: string[]): Colunas | null {
   const n = celulas.map(normalizar);
@@ -19,6 +25,7 @@ function lerCabecalho(celulas: string[]): Colunas | null {
     series: achar('series', 1),
     alternativa: achar('alternativa', 2),
     dicas: achar('dicas', 3),
+    imagem: achar('image', -1),
   };
 }
 
@@ -111,11 +118,16 @@ export function parseFichas(texto: string): { fichas: Ficha[]; erros: ErroDados[
     }
     const alternativa = celulas[cols.alternativa] ?? '';
     const dicas = celulas[cols.dicas] ?? '';
+    const imagens = (cols.imagem === -1 ? '' : (celulas[cols.imagem] ?? ''))
+      .split(',')
+      .map((a) => a.trim())
+      .filter(Boolean);
     const exercicio: Exercicio = {
       nome,
       seriesReps,
       ...(alternativa ? { alternativa } : {}),
       ...(dicas ? { dicas } : {}),
+      ...(imagens.length > 0 ? { imagens } : {}),
     };
     if (atual.ficha.exercicios.some((e) => e.nome === nome)) {
       erros.push({

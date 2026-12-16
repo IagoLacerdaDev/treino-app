@@ -43,7 +43,9 @@ export default defineConfig({
       workbox: {
         // index.html fica fora do precache: a página vem da rede (e passa pelo
         // Cloudflare Access, que pode pedir login de novo) e cai no cache só offline.
-        globPatterns: ['**/*.{js,css,png,svg,webmanifest}'],
+        // inclui as imagens dos exercícios, para abrir na academia sem internet
+        globPatterns: ['**/*.{js,css,png,svg,gif,jpg,jpeg,webp,webmanifest}'],
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: null,
         runtimeCaching: [
           {

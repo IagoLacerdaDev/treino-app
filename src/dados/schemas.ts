@@ -29,6 +29,8 @@ export const exercicioSchema = z.object({
   seriesReps: texto,
   alternativa: opcional,
   dicas: opcional,
+  /** Arquivos da pasta imagens/ (dados). Dois ou mais se alternam como animação. */
+  imagens: z.array(texto).min(1).optional(),
 });
 
 export const fichaSchema = z.object({

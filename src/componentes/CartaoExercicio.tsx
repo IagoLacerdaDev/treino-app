@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import type { Exercicio } from '../dados/schemas';
 import { formatarNumeroBR, lerNumero } from '../dados/texto';
+import { ComoFazer } from './ComoFazer';
 
 type Props = {
   exercicio: Exercicio;
@@ -77,14 +78,7 @@ export function CartaoExercicio({
             />
           </div>
         )}
-        {exercicio.dicas && (
-          <details className="w-full">
-            <summary className="inline-flex min-h-11 min-w-11 cursor-pointer items-center pr-3 text-sm font-medium text-sky-700 dark:text-sky-400">
-              Dicas
-            </summary>
-            <p className="pb-1 text-sm text-zinc-700 dark:text-zinc-300">{exercicio.dicas}</p>
-          </details>
-        )}
+        <ComoFazer exercicio={exercicio} />
       </div>
     </li>
   );

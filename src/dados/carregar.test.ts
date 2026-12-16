@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { carregarDados, type Brutos } from './carregar';
+import { carregarDados, type Brutos, type Midia } from './carregar';
 
 const CAB = 'Exercício;Séries x repetições;Alternativa;Dicas de execução';
 
@@ -146,5 +146,46 @@ describe('carregarDados', () => {
     roteiros[0].atividade = 'natacao';
     const r = carregarDados(brutos({ 'roteiros.json': JSON.stringify(roteiros) }));
     expect(r.ok).toBe(false);
+  });
+  describe('imagens dos exercícios', () => {
+    const CAB_IMG = `${CAB};Imagem`;
+    const fichaComImagem = (arquivo: string) =>
+      ['Ficha A (segunda): pernas', CAB_IMG, `Leg press;2 x 12;;;${arquivo}`].join('\n');
+    const midia: Midia = {
+      urls: { 'leg-press-1.svg': '/imagens/leg-press-1.svg' },
+      creditos: { 'leg-press-1.svg': 'Everkinetic, CC BY-SA 4.0' },
+    };
+
+    test('imagem que existe na pasta: ok, e a mídia segue junto com os dados', () => {
+      const r = carregarDados(brutos({ 'fichas.csv': fichaComImagem('leg-press-1.svg') }), midia);
+      expect(r.ok).toBe(true);
+      if (!r.ok) return;
+      expect(r.dados.fichas[0]!.exercicios[0]!.imagens).toEqual(['leg-press-1.svg']);
+      expect(r.dados.midia).toEqual(midia);
+    });
+
+    test('ficha citando imagem que não está na pasta vira erro', () => {
+      const r = carregarDados(brutos({ 'fichas.csv': fichaComImagem('leg-pres-1.svg') }), midia);
+      expect(r.ok).toBe(false);
+      if (r.ok) return;
+      expect(r.erros).toContainEqual({
+        arquivo: 'fichas.csv',
+        campo: 'Imagem',
+        mensagem: 'Ficha A, "Leg press": a imagem "leg-pres-1.svg" não está na pasta imagens.',
+      });
+    });
+
+    test('roteiro citando imagem que não está na pasta vira erro', () => {
+      const roteiros = JSON.parse(brutos()['roteiros.json']);
+      roteiros[1].exercicios[0].imagens = ['agachamento.gif'];
+      const r = carregarDados(brutos({ 'roteiros.json': JSON.stringify(roteiros) }), midia);
+      expect(r.ok).toBe(false);
+      if (r.ok) return;
+      expect(r.erros).toContainEqual({
+        arquivo: 'roteiros.json',
+        campo: '1.exercicios.0.imagens',
+        mensagem: 'A imagem "agachamento.gif" não está na pasta imagens.',
+      });
+    });
   });
 });

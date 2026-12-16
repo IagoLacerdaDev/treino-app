@@ -25,6 +25,9 @@ function pastaDados(alterar?: (dir: string) => void) {
   // cópia arquivo a arquivo: fs.cpSync derruba o Node 22 no Windows com acento no caminho
   for (const arq of ARQUIVOS_DADOS)
     fs.copyFileSync(path.resolve('exemplo', arq), path.join(dir, arq));
+  fs.mkdirSync(path.join(dir, 'imagens'));
+  for (const arq of fs.readdirSync(path.resolve('exemplo', 'imagens')))
+    fs.copyFileSync(path.resolve('exemplo', 'imagens', arq), path.join(dir, 'imagens', arq));
   alterar?.(dir);
   return dir;
 }
@@ -35,14 +38,26 @@ function carregar(dir: string, command: 'build' | 'serve' = 'build') {
     configResolved: (c: ResolvedConfig) => void;
     load: (this: unknown, id: string) => string | undefined;
   };
-  plugin.configResolved({ root: process.cwd(), mode: 'production', command } as ResolvedConfig);
+  plugin.configResolved({
+    root: process.cwd(),
+    base: '/',
+    mode: 'production',
+    command,
+  } as ResolvedConfig);
+  const emitidos: { type: string; fileName: string }[] = [];
   const contexto = {
     error(msg: string): never {
       throw new Error(msg);
     },
     addWatchFile() {},
+    emitFile(arquivo: { type: string; fileName: string }) {
+      emitidos.push({ type: arquivo.type, fileName: arquivo.fileName });
+      return arquivo.fileName;
+    },
   };
-  return plugin.load.call(contexto, '\0virtual:dados');
+  const codigo = plugin.load.call(contexto, '\0virtual:dados') ?? '';
+  const midia = /^export const midia = (.*);$/m.exec(codigo)?.[1];
+  return { codigo, emitidos, midia: midia ? JSON.parse(midia) : undefined };
 }
 
 const comDataInvalida = (dir: string) => {
@@ -54,7 +69,7 @@ const comDataInvalida = (dir: string) => {
 
 describe('build com validação dos dados', () => {
   test('dados válidos: o build passa', () => {
-    expect(carregar(pastaDados())).toMatch(/^export default /);
+    expect(carregar(pastaDados()).codigo).toMatch(/^export default /);
   });
 
   test('dado inválido: o build falha e diz arquivo, linha e campo', () => {
@@ -64,6 +79,40 @@ describe('build com validação dos dados', () => {
   });
 
   test('no dev o erro não trava o servidor: aparece na tela do app', () => {
-    expect(carregar(pastaDados(comDataInvalida), 'serve')).toMatch(/^export default /);
+    expect(carregar(pastaDados(comDataInvalida), 'serve').codigo).toMatch(/^export default /);
+  });
+});
+
+describe('imagens dos exercícios', () => {
+  test('publica as imagens da pasta e exporta URL e crédito de cada uma', () => {
+    const { midia, emitidos } = carregar(pastaDados());
+    expect(midia.urls['leg-press-1.svg']).toBe('/imagens/leg-press-1.svg');
+    expect(midia.creditos['leg-press-1.svg']).toMatch(/Everkinetic/);
+    expect(midia.urls).not.toHaveProperty(['creditos.json']);
+    expect(emitidos).toContainEqual({ type: 'asset', fileName: 'imagens/leg-press-1.svg' });
+  });
+
+  test('ficha citando imagem que não existe: o build falha', () => {
+    const errada = (dir: string) => {
+      const arq = path.join(dir, 'fichas.csv');
+      fs.writeFileSync(
+        arq,
+        fs.readFileSync(arq, 'utf8').replace('leg-press-1.svg', 'leg-pres-1.svg'),
+      );
+    };
+    expect(() => carregar(pastaDados(errada))).toThrow(
+      /a imagem "leg-pres-1\.svg" não está na pasta imagens/,
+    );
+  });
+
+  test('creditos.json quebrado: erro diz o arquivo', () => {
+    const quebrado = (dir: string) =>
+      fs.writeFileSync(path.join(dir, 'imagens', 'creditos.json'), '{ "a": ');
+    expect(() => carregar(pastaDados(quebrado), 'serve')).toThrow(/imagens[\\/]creditos\.json/);
+  });
+
+  test('sem a pasta imagens, não há imagens', () => {
+    const semPasta = (dir: string) => fs.rmSync(path.join(dir, 'imagens'), { recursive: true });
+    expect(carregar(pastaDados(semPasta), 'serve').midia).toEqual({ urls: {}, creditos: {} });
   });
 });

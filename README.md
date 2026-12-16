@@ -50,8 +50,10 @@ Cinco arquivos na pasta de dados. Veja os exemplos em [`exemplo/`](exemplo/). Qu
 Tabelas empilhadas, separadas por linha em branco. Cada uma tem:
 
 1. título: `Ficha A (segunda): pernas, core e cardio` (o dia entre parênteses é opcional);
-2. cabeçalho: `Exercício; Séries x repetições; Alternativa; Dicas de execução`;
+2. cabeçalho: `Exercício; Séries x repetições; Alternativa; Dicas de execução`, com a coluna opcional `Imagem` no fim;
 3. uma linha por exercício.
+
+Na coluna `Imagem`, os nomes dos arquivos da pasta `imagens/`, separados por vírgula: `leg-press-1.svg, leg-press-2.svg`. Com dois ou mais, o app alterna as imagens como uma animação.
 
 ### `historico.csv` (aba "Treinos")
 
@@ -96,12 +98,25 @@ Treinos que não são fichas de academia (aquecimento do futevôlei, corrida int
         "nome": "Trote + caminhada",
         "seriesReps": "8 x (1:30 + 2:00)",
         "alternativa": "opcional",
-        "dicas": "opcional"
+        "dicas": "opcional",
+        "imagens": ["opcional.gif"]
       }
     ]
   }
 ]
 ```
+
+### `imagens/` (opcional)
+
+Imagens dos exercícios (GIF, JPG, PNG, SVG ou WebP), citadas na coluna `Imagem` das fichas ou em `imagens` dos roteiros. No app, aparecem em **Como fazer** (tela Hoje) e **Ver execução** (tela Fichas), junto com um link para vídeos do exercício no YouTube. Vão junto no app e abrem sem internet. Arquivo citado que não existe faz o build falhar.
+
+O crédito de cada imagem fica em `imagens/creditos.json` e aparece embaixo dela:
+
+```json
+{ "leg-press-1.svg": "Ilustração: Everkinetic (everkinetic.com), CC BY-SA 4.0" }
+```
+
+Use imagens suas ou com licença livre. As ilustrações do [Everkinetic](https://github.com/everkinetic/data) (pasta `dist/svg`, uma posição de relaxamento e outra de tensão por exercício) têm licença CC BY-SA 4.0: podem ser usadas com o crédito ao autor. As de `exemplo/imagens/` vêm de lá. Evite GIFs de sites e bancos de exercícios comuns: quase sempre têm direitos autorais.
 
 ### `semana.json`
 

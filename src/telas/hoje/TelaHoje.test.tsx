@@ -30,13 +30,20 @@ test('o campo de carga tem rótulo e guarda o valor com vírgula', async () => {
   expect(localStorage.getItem('treino:v1:dia:2026-12-14')).toContain('42.5');
 });
 
-test('dicas aparecem só depois de tocar em Dicas', async () => {
+test('dicas e ilustração aparecem só depois de tocar em Como fazer', async () => {
   renderizar('2026-12-14');
   const card = screen.getAllByTestId('exercicio')[1]!;
   const dica = within(card).getByText(/Descer até uns 90 graus/);
   expect(dica).not.toBeVisible();
-  await userEvent.click(within(card).getByText('Dicas'));
+  await userEvent.click(within(card).getByText('Como fazer'));
   expect(dica).toBeVisible();
+  expect(within(card).getByRole('img', { name: /Leg press, posição 1/ })).toBeVisible();
+});
+
+test('exercício sem dicas também tem Como fazer, com o vídeo', async () => {
+  renderizar('2026-12-14');
+  const cards = screen.getAllByTestId('exercicio');
+  for (const card of cards) expect(within(card).getByText('Como fazer')).toBeInTheDocument();
 });
 
 test('dia de descanso mostra mensagem', () => {

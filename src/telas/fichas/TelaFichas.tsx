@@ -1,4 +1,5 @@
 import type { Exercicio } from '../../dados/schemas';
+import { ComoFazer } from '../../componentes/ComoFazer';
 import { useDados } from '../../dados/contexto';
 
 function ListaExercicios({ exercicios }: { exercicios: Exercicio[] }) {
@@ -12,6 +13,7 @@ function ListaExercicios({ exercicios }: { exercicios: Exercicio[] }) {
           </p>
           {ex.alternativa && <p className="text-sm">Alternativa: {ex.alternativa}</p>}
           {ex.dicas && <p className="text-sm text-zinc-600 dark:text-zinc-400">{ex.dicas}</p>}
+          <ComoFazer exercicio={ex} comDicas={false} />
         </li>
       ))}
     </ol>
