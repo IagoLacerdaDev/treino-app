@@ -18,6 +18,9 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      - name: Validar dados pessoais (só no repositório privado)
+        if: hashFiles('data/fichas.csv') != ''
+        run: DATA_DIR=data pnpm exec vitest run src/dados/exemplo.test.ts && DATA_DIR=data pnpm build
       - run: pnpm build
 
   e2e:
