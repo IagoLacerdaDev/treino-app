@@ -1,0 +1,10 @@
+node_modules
+dist
+dev-dist
+*.local
+*.tsbuildinfo
+playwright-report
+test-results
+.superpowers
+# dados pessoais: só existem no repositório privado (git add -f data/)
+data/
