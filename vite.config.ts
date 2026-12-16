@@ -3,7 +3,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
-import { pluginDados } from './vite-plugin-dados';
+import { pluginDados } from './vite-plugin-dados.ts';
 
 process.env.TZ ??= 'America/Sao_Paulo';
 

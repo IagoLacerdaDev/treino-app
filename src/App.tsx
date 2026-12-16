@@ -8,6 +8,7 @@ import { useRota, type Rota } from './rotas';
 import { TelaFichas } from './telas/fichas/TelaFichas';
 import { TelaHistorico } from './telas/historico/TelaHistorico';
 import { TelaHoje } from './telas/hoje/TelaHoje';
+import { TelaRegistrar } from './telas/registrar/TelaRegistrar';
 import { TelaSemana } from './telas/semana/TelaSemana';
 
 function Tela({ rota }: { rota: Rota }) {
@@ -20,8 +21,8 @@ function Tela({ rota }: { rota: Rota }) {
       return <TelaFichas />;
     case 'historico':
       return <TelaHistorico />;
-    default:
-      return <h1 className="text-2xl font-bold">Em breve</h1>;
+    case 'registrar':
+      return <TelaRegistrar />;
   }
 }
 
