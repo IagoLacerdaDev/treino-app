@@ -1,6 +1,6 @@
 # Como usar: passo a passo
 
-Guia para montar o seu próprio app de treino a partir deste repositório, começando pelo modelo de emagrecimento. Leva uns 30 minutos na primeira vez. Os detalhes técnicos de cada arquivo estão no [README](README.md).
+Guia para montar o seu próprio app de treino a partir deste repositório, começando pelo modelo de emagrecimento. Leva uns 30 minutos na primeira vez. Os detalhes técnicos de cada arquivo estão no [README](README.md). Se preferir que o Claude faça a parte técnica, use o [guia com o Claude](COM-O-CLAUDE.md).
 
 O que você vai ter no fim: um site só seu (protegido por login com código no e-mail), que funciona como app no celular, com o treino do dia, a semana em rodízio, as fichas e o histórico.
 

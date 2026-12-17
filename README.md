@@ -10,7 +10,7 @@ PWA pessoal, mobile first (com layout próprio para computador), para acompanhar
 
 Sem backend: os dados vêm de arquivos e o progresso do dia fica no `localStorage`. Funciona offline e pode ser adicionado à tela de início.
 
-**Primeira vez?** Siga o [passo a passo](COMO-USAR.md): da cópia privada ao app instalado no celular, começando pelo modelo de emagrecimento.
+**Primeira vez?** Siga o [passo a passo](COMO-USAR.md): da cópia privada ao app instalado no celular, começando pelo modelo de emagrecimento. Prefere que o Claude faça a parte técnica? Use o [guia com o Claude](COM-O-CLAUDE.md), com pedidos prontos para colar em cada etapa.
 
 ## Modelo pronto: emagrecimento
 
